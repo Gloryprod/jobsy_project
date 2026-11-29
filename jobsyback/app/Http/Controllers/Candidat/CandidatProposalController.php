@@ -27,6 +27,9 @@ class CandidatProposalController extends Controller
             ], 404);
         }
 
+        // Invitations de plus de 7 jours sans réponse : expirées dès maintenant, sans attendre la tâche planifiée
+        MissionProposal::aExpirer()->where('candidat_id', $candidat->id)->update(['status' => 'expired']);
+
         // Récupère les propositions avec les relations mission et entreprise
         $proposals = MissionProposal::where('candidat_id', $candidat->id)
             ->with([
@@ -45,6 +48,8 @@ class CandidatProposalController extends Controller
                 'subject' => $proposal->subject,
                 'message' => $proposal->message,
                 'sent_at' => $proposal->sent_at?->toIso8601String(),
+                // Fin de validité d'une invitation sans réponse (MissionProposal::DUREE_VALIDITE_JOURS)
+                'expires_at' => $proposal->expireLe()?->toIso8601String(),
                 'responded_at' => $proposal->responded_at?->toIso8601String(),
                 
                 // Infos de la mission

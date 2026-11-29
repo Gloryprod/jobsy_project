@@ -2,7 +2,7 @@
 
 import SafeHtml from "@/components/SafeHtml";
 import { BoutonSysteme, FenetreSysteme, LignesValeurs } from "@/components/systeme";
-import { formaterDateCourte, formaterFcfa } from "@/lib/formats";
+import { formaterDateCourte, formaterFcfa, formaterHeure } from "@/lib/formats";
 import { lignesRecompense } from "../commun/lignesRecompense";
 import { CLASSES_TEXTE_RICHE } from "../commun/texteRiche";
 import { Alerte } from "../epreuve/Alerte";
@@ -27,6 +27,8 @@ type PropsEnAttente = {
 export function InvitationEnAttente({ proposition, enCours, occupe, erreur, onAccepter, onDecliner }: PropsEnAttente) {
   const ouverte = missionInvitationOuverte(proposition);
   const recue = formaterDateCourte(proposition.sent_at);
+  const fin = proposition.expires_at ? new Date(proposition.expires_at) : null;
+  const limite = fin && !Number.isNaN(fin.getTime()) ? `${formaterDateCourte(proposition.expires_at)} à ${formaterHeure(fin.toTimeString().slice(0, 5))}` : null;
   const entreprise = proposition.entreprise?.nom_entreprise || "Une entreprise";
 
   return (
@@ -42,6 +44,7 @@ export function InvitationEnAttente({ proposition, enCours, occupe, erreur, onAc
         <p className="text-systeme-attenue">
           <strong className="text-systeme-texte">{entreprise}</strong> t&apos;invite directement sur cette mission
           {recue ? `, le ${recue}` : ""}.
+          {ouverte && limite ? ` Elle reste valable jusqu'au ${limite}.` : ""}
         </p>
 
         <LignesValeurs

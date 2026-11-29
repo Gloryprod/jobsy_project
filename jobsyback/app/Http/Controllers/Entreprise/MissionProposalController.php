@@ -129,6 +129,9 @@ class MissionProposalController extends Controller
     {
         Gate::authorize('manage', $mission);
 
+        // Invitations de plus de 7 jours sans réponse : expirées dès maintenant, sans attendre la tâche planifiée
+        MissionProposal::aExpirer()->where('mission_id', $mission->id)->update(['status' => 'expired']);
+
         // 1. Récupération de toutes les propositions pour cette mission avec leurs candidats
         $proposals = MissionProposal::where('mission_id', $mission->id)
             ->with([

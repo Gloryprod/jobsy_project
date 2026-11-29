@@ -27,6 +27,30 @@ class MissionProposal extends Model
         'responded_at' => 'datetime',
     ];
 
+    /** Une invitation sans réponse expire au bout de 7 jours (décision du 30/11/2026, constat du lot 2c). */
+    public const DUREE_VALIDITE_JOURS = 7;
+
+    /** Invitations encore « en attente » mais envoyées il y a plus de 7 jours : à passer au statut « expired ». */
+    public function scopeAExpirer($query)
+    {
+        $limite = now()->subDays(self::DUREE_VALIDITE_JOURS);
+
+        return $query->where('status', 'pending')->where(fn ($q) => $q->where('sent_at', '<=', $limite)
+            ->orWhere(fn ($q) => $q->whereNull('sent_at')->where('created_at', '<=', $limite)));
+    }
+
+    /** Date de fin de validité : 7 jours après l'envoi. */
+    public function expireLe(): ?\Illuminate\Support\Carbon
+    {
+        return ($this->sent_at ?? $this->created_at)?->copy()->addDays(self::DUREE_VALIDITE_JOURS);
+    }
+
+    /** Expirée, même si la tâche planifiée n'est pas encore passée. */
+    public function estExpiree(): bool
+    {
+        return $this->status === 'expired' || ($this->status === 'pending' && $this->expireLe()?->lte(now()));
+    }
+
     public function mission()
     {
         return $this->belongsTo(Mission::class);
