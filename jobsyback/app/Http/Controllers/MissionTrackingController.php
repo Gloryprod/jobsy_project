@@ -47,6 +47,15 @@ class MissionTrackingController extends Controller
         switch ($nextStatus) {
             case 'service_started':
                 if (!$isCandidat || $offer->status !== 'accepted') abort(403, "Action impossible");
+                // Pas avant le jour du rendez-vous ; après, c'est encore possible, sinon l'entreprise ne pourrait plus démarrer la mission
+                if ($offer->avantLeRendezVous()) {
+                    return apiResponse(
+                        null,
+                        "Tu pourras signaler ton arrivée le jour du rendez-vous, " . $offer->start_date->locale('fr')->isoFormat('dddd D MMMM') . ".",
+                        'error',
+                        422
+                    );
+                }
                 $offer->update(['status' => 'service_started', 'notified_presence_at' => now()]);
                 return apiResponse(
                     null,
