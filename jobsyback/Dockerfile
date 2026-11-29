@@ -22,5 +22,9 @@ RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cac
 # Exposer le port (Render utilise le port 80 ou celui défini par la variable PORT)
 EXPOSE 80
 
-# Script de démarrage : nettoie le cache, lance les migrations obligatoires (--force) puis démarre le serveur
-CMD php artisan config:clear && php artisan route:clear && php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=80
+# Nombre de requêtes traitées en même temps par le serveur PHP (modifiable dans les variables de Render)
+ENV PHP_CLI_SERVER_WORKERS=4
+
+# Démarrage : nettoie le cache, lance les migrations obligatoires (--force), la file d'attente
+# et les tâches planifiées en arrière-plan, puis le serveur (voir demarrage.sh)
+CMD ["sh", "demarrage.sh"]
