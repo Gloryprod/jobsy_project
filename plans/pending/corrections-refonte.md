@@ -31,7 +31,7 @@ Demande : examiner tout le travail de la refonte (lots fusionnés et branches en
 ### D. Code
 
 7. **`FinalProjectForm`** (administration) : `Date.now()` appelé pendant l'affichage pour fabriquer la clé d'un champ de réponse ; la clé change à chaque rendu (règle `react-hooks/purity`).
-8. **11 fichiers morts, 2 091 lignes**, que plus rien n'importe : l'ancien tableau de bord `DashboardHome.tsx` (1 439 lignes, suppression réservée à Gloria au lot 1), les anciennes étapes de candidature (`application/*`, remplacées par l'épreuve du lot 2b), `SearchBar`, `PhoneInput`, `ProgressBar`, `useCountdown`, `useOnClickOutside`.
+8. **11 fichiers morts, 2 091 lignes** (gardés : décision du 29/11), que plus rien n'importe : l'ancien tableau de bord `DashboardHome.tsx` (1 439 lignes, suppression réservée à Gloria au lot 1), les anciennes étapes de candidature (`application/*`, remplacées par l'épreuve du lot 2b), `SearchBar`, `PhoneInput`, `ProgressBar`, `useCountdown`, `useOnClickOutside`.
 9. **Dette de lint de l'administration** (ancien code, seulement recoloré au 8d) : 20 `any`, 37 variables inutilisées. Le code écrit par la refonte est sans remarque.
 
 ### E. Vérification
@@ -104,13 +104,13 @@ Vérifié quand : le plan reflète `main` et les PR ; plus aucune affirmation fa
 ### Phase 4 : nettoyage du front
 Vérifié quand : types, build et lint verts ; vérificateurs de l'administration verts.
 
-#### Étape 4.1 : code mort et défaut de `FinalProjectForm` (Size: S)
-- Critères : fichiers morts supprimés (périmètre selon la question Q4) ; clé des champs de réponse créée une fois, à l'ajout du champ.
+#### Étape 4.1 : défaut de `FinalProjectForm` (Size: XS)
+- Critères : clé des champs de réponse créée une fois, à l'ajout du champ. Aucun fichier mort supprimé (décision du 29/11).
 - Vérification : `tsc`, build, `lint-refonte.mjs`, `verifier8d.cjs`, `scan8d.cjs`.
 - Fichiers : les fichiers morts ; `jobsyfront/components/dashboardAdmin/finalProject/FinalProjectForm.tsx`.
 - Bloqué par : aucun. Branche `fix/front-nettoyage` depuis `main`.
 
-#### Étape 4.2 : mise à jour de correctif de `next` (Size: XS, selon Q5)
+#### Étape 4.2 : mise à jour de correctif de `next` (Size: XS)
 - Vérification : `npm audit --omit=dev`, build, régression.
 - Fichiers : `jobsyfront/package.json`, `package-lock.json`.
 - Bloqué par : aucun.
@@ -135,7 +135,13 @@ Vérifié quand : tous les vérificateurs vivent hors du dossier temporaire et r
 | Décision | Choix | Pourquoi |
 | --- | --- | --- |
 | Résoudre le conflit de #56 | Fusionner `main` dans la branche | Aucune réécriture d'historique d'une branche déjà publiée |
-| Une PR par sujet | Fichiers privés, dépendances, production, documents, nettoyage | Gloria fusionne sujet par sujet ; un retour arrière reste simple |
+| Une PR par sujet | Fichiers privés, dépendances, proxys, démarrage, documents, nettoyage | Gloria fusionne sujet par sujet ; un retour arrière reste simple |
+| Envois | Chaque branche est envoyée à la fin de sa phase, avec lien et texte de PR | Validé le 29/11 |
+| Composer | `composer.phar` téléchargé dans le dossier temporaire, pas dans le projet ; mises à jour de correctif seulement | Validé le 29/11 |
+| Production | Proxys de confiance et `Dockerfile`, en deux PR | Validé le 29/11 ; le `Dockerfile` n'est pas vérifiable sans Docker |
+| Code mort | Aucun fichier supprimé, `DashboardHome.tsx` compris | Choix du 29/11 |
+| Dette de lint de l'administration | Laissée ; seul le vrai défaut (`FinalProjectForm`) est corrigé | Hypothèse non contestée le 29/11 |
+| Outils de vérification | Déplacés dans `C:\Users\PC\Desktop\jobsy-verification` (hors dépôt, hors dossier temporaire) ; lots 1 à 3 reconstruits | Hypothèse non contestée le 29/11 |
 
 ## Non encore précisé
 
