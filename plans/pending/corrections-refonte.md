@@ -163,6 +163,30 @@ Vérifié quand : tous les vérificateurs vivent hors du dossier temporaire et r
 | 1 | Fait le 29/11 : `fix/api-dependances-securite` envoyée ; `laravel/framework` 12.74.0, Symfony 7.4.24 et 7.4.25, 27 paquets en version mineure ou corrective ; `composer audit` sans faille ; 165 tests, comme avant |
 | 2 | Fait le 29/11 : `fix/api-proxys` (168 tests, les 3 nouveaux échouent sans la correction) et `fix/api-production` (essai local du démarrage : serveur, file et planificateur, worker relancé) envoyées. Non vérifiés : image Docker, 4 processus du serveur, mémoire sur Render |
 | 3 | Fait le 29/11 : tableau d'avancement à jour (#29 à #57), Vercel et limites des mesures corrigés, section Production |
-| 4 | À faire |
-| 5 | À faire |
-| 6 | À faire |
+| 4 | Fait le 29/11 : `fix/front-nettoyage` envoyée ; Next.js 16.4.6 (7 avis corrigés, seuls `next` et `@next/*` changent) ; clé stable dans `FinalProjectForm` ; administration 47/47, axe : 20 écrans sans violation |
+| 5 | Fait le 29/11 : banc, PHP, Composer et vérificateurs copiés dans `C:\Users\PC\Desktop\jobsy-verification` (mode d'emploi, chemins relatifs, scripts de démarrage, d'arrêt, de régression et de suite de l'API) ; vérificateur des lots 1 à 3 reconstruit (27 contrôles, deux passages) |
+| 6 | Fait le 29/11 : régression finale verte (compte rendu ci-dessous) ; textes de PR prêts. Reste : ouvrir les PR, puis les fusions par Gloria |
+
+## Compte rendu (29/11/2026)
+
+**État vérifié** : `main` (`8c646be`) avec les six branches des corrections réunies (`fix/api-fichiers-prives`, `fix/api-dependances-securite`, `fix/api-proxys`, `fix/api-production`, `docs/plan-corrections`, `fix/front-nettoyage`). Elles se fusionnent sans conflit, dans les deux ordres essayés.
+
+- **API** : 173 tests réussis sur l'état réuni, avec les nouvelles dépendances (`laravel/framework` 12.74.0). `composer audit` : aucune faille.
+- **Bout en bout** (banc : API de l'état réuni, front de `fix/front-nettoyage`) : **19 vérificateurs, 561 contrôles, aucun échec**.
+  - Lots 1 à 3 : 27.
+  - 4a : 64, 4b : 36, 4c : 13.
+  - 5 : 29, 6a : 31, 6b : 36.
+  - 7a : 33, 7b : 34, 7c : 25, 7c-B : 35, 7d : 34, 7e : 30.
+  - 8a : 23, 8b : 4, 8e : 35, 8d : 47.
+  - Fichiers privés : 15. Livrable d'examen : 10.
+- **Accessibilité** : 42 écrans refaits sans violation axe ; 20 écrans de l'administration sans violation, sans débordement à 375 px et sans erreur dans la console.
+
+**Non vérifié** (dit dans les PR) :
+- l'image Docker et les 4 processus du serveur, qui demandent Docker et Linux ;
+- la mémoire sur Render ;
+- le relais réel de Render pour les adresses IP.
+
+**Reste à faire, hors de ce plan** :
+- ouvrir les PR, puis leur fusion par Gloria, #56 en premier ;
+- ses décisions (partie G) ;
+- ce fichier passera dans `plans/done/` une fois les PR fusionnées.
