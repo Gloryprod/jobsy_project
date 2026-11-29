@@ -15,6 +15,17 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
 
+        // En production, Render place un proxy devant l'API. Sans lui faire confiance, toutes les requêtes
+        // semblent venir de la même adresse (limites par IP partagées) et arriver en http (liens signés en http).
+        // « * » ne fait confiance qu'au proxy qui appelle directement l'API. X-Forwarded-Host est ignoré :
+        // le domaine des liens générés vient toujours de l'en-tête Host.
+        $middleware->trustProxies(
+            at: '*',
+            headers: \Illuminate\Http\Request::HEADER_X_FORWARDED_FOR
+                | \Illuminate\Http\Request::HEADER_X_FORWARDED_PORT
+                | \Illuminate\Http\Request::HEADER_X_FORWARDED_PROTO,
+        );
+
         $middleware->priority([
             \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
         ]);
