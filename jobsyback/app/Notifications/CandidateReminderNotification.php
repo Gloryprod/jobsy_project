@@ -45,7 +45,8 @@ class CandidateReminderNotification extends Notification implements ShouldQueue
      */
     public function toMail($notifiable): MailMessage
     {
-        $hoursLeft = now()->diffInHours($this->offer->expires_at);
+        // Nombre entier d'heures (Carbon 3 renvoie une fraction), au moins 1
+        $hoursLeft = max(1, (int) floor(now()->diffInHours($this->offer->expires_at)));
 
         return (new MailMessage)
             ->subject('⏳ Action requise : Votre offre de mission expire bientôt')

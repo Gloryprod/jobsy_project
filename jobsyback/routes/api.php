@@ -243,6 +243,7 @@ Route::middleware(['auth:sanctum', 'role:ADMIN', 'access.token'])->group(functio
     Route::post('/infoProfileCandidat/{id}/validate', [ApplicantController::class, 'validateProfile']);
     Route::get('/entreprises', [CompanyController::class, 'index']);
     Route::get('/entreprises/{id}/missions', [CompanyController::class, 'getMissionsEntreprise']);  
+    Route::post('/mission-offers/{offer}/remind', [CompanyController::class, 'relancerOffre']);
     Route::get('/candidats/withdrawals', [AdminWalletController::class, 'getApplicantsPendingWithdrawals']);  
     Route::post('/candidats/updateWithdrawalStatus/{id}', [AdminWalletController::class, 'updateWithdrawalStatus']);  
     Route::resource('/courses', CourseController::class)->except(['create', 'edit']);
