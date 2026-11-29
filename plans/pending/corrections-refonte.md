@@ -107,7 +107,7 @@ Vérifié quand : types, build et lint verts ; vérificateurs de l'administratio
 #### Étape 4.1 : défaut de `FinalProjectForm` (Size: XS)
 - Critères : clé des champs de réponse créée une fois, à l'ajout du champ. Aucun fichier mort supprimé (décision du 29/11).
 - Vérification : `tsc`, build, `lint-refonte.mjs`, `verifier8d.cjs`, `scan8d.cjs`.
-- Fichiers : les fichiers morts ; `jobsyfront/components/dashboardAdmin/finalProject/FinalProjectForm.tsx`.
+- Fichiers : `jobsyfront/components/dashboardAdmin/finalProject/FinalProjectForm.tsx`.
 - Bloqué par : aucun. Branche `fix/front-nettoyage` depuis `main`.
 
 #### Étape 4.2 : mise à jour de correctif de `next` (Size: XS)
@@ -142,6 +142,8 @@ Vérifié quand : tous les vérificateurs vivent hors du dossier temporaire et r
 | Code mort | Aucun fichier supprimé, `DashboardHome.tsx` compris | Choix du 29/11 |
 | Dette de lint de l'administration | Laissée ; seul le vrai défaut (`FinalProjectForm`) est corrigé | Hypothèse non contestée le 29/11 |
 | Outils de vérification | Déplacés dans `C:\Users\PC\Desktop\jobsy-verification` (hors dépôt, hors dossier temporaire) ; lots 1 à 3 reconstruits | Hypothèse non contestée le 29/11 |
+| En-têtes du relais (2.1) | `X-Forwarded-For`, `-Port` et `-Proto` seulement ; `X-Forwarded-Host` ignoré | Un en-tête envoyé par le visiteur ne doit pas changer le domaine des liens générés (même famille que la faille de `http-kernel` corrigée en phase 1) |
+| Démarrage (2.2) | Script `demarrage.sh` ; file et planificateur en boucle, relancés 10 s après un arrêt ; 4 processus pour le serveur | Lisible et modifiable sans toucher au `Dockerfile` ; un arrêt de la file ne bloque jamais le serveur ; 4 processus restent modestes pour les 512 Mo du plan gratuit |
 
 ## Non encore précisé
 
@@ -157,10 +159,10 @@ Vérifié quand : tous les vérificateurs vivent hors du dossier temporaire et r
 
 | Phase | Statut |
 | --- | --- |
-| 0 | À faire |
-| 1 | À faire |
-| 2 | À faire |
-| 3 | À faire |
+| 0 | Fait le 29/11 : `main` fusionnée dans `fix/api-fichiers-prives` (`57ca3a4`), envoyée ; suite 170 tests ; texte de #56 mis à jour |
+| 1 | Fait le 29/11 : `fix/api-dependances-securite` envoyée ; `laravel/framework` 12.74.0, Symfony 7.4.24 et 7.4.25, 27 paquets en version mineure ou corrective ; `composer audit` sans faille ; 165 tests, comme avant |
+| 2 | Fait le 29/11 : `fix/api-proxys` (168 tests, les 3 nouveaux échouent sans la correction) et `fix/api-production` (essai local du démarrage : serveur, file et planificateur, worker relancé) envoyées. Non vérifiés : image Docker, 4 processus du serveur, mémoire sur Render |
+| 3 | Fait le 29/11 : tableau d'avancement à jour (#29 à #57), Vercel et limites des mesures corrigés, section Production |
 | 4 | À faire |
 | 5 | À faire |
 | 6 | À faire |
