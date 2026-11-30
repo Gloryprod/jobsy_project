@@ -240,7 +240,7 @@ export default function FinalExamProjectForm({ courseId, initialData, onSuccess,
                 <input
                   type="hidden"
                   {...register(`inputs_schema.${index}.key` as const)}
-                  value={field.key || `input_${Date.now()}_${index}`}
+                  value={field.key || `input_${field.id}`}
                 />
 
                 {/* Obligatoire ou non */}
