@@ -1291,10 +1291,14 @@ Le lot 8 regroupe quatre chantiers de nature différente. Il est découpé comme
 - Lots relancés en mode D43 : 6a (31), 4a (64), 8a (23), fichiers privés (15) et livrable d'examen (10).
 
 **À vérifier avant la mise en service** (impossible en local) :
-- La taille maximale d'un envoi relayé par Vercel : les livrables d'examen vont jusqu'à 20 Mo.
+- La taille maximale d'un envoi relayé par Vercel : les livrables d'examen vont jusqu'à 20 Mo. **Recherché le 30/11/2026** : la documentation de Vercel ne donne aucune limite propre aux réécritures vers une origine externe. Elle en donne pour le Routing Middleware (4 Mo) et pour les fonctions (4,5 Mo, 20 Mio en option bêta). D43 n'utilise ni l'un ni l'autre, mais un envoi de 20 Mo doit être essayé sur un déploiement de prévisualisation avant la mise en service.
 - Le délai d'attente de Vercel pendant le réveil de l'API sur le plan gratuit de Render.
 - La mise en cache. Pour les projets Vercel créés après le 6 avril 2026, les réponses relayées sont mises en cache selon leurs en-têtes. Les réponses de l'API sont marquées `private` : un cache partagé ne les garde pas.
-- Les adresses IP. Derrière Render, l'API voyait l'adresse du relais pour tout le monde : c'est corrigé par `fix/api-proxys` (29/11/2026), qui fait confiance au relais de Render seulement. Avec D43, Vercel ajoute un relais de plus : l'API verrait sans doute l'adresse de Vercel, et les limites par adresse des visiteurs non connectés seraient de nouveau partagées. À vérifier avant la mise en service.
+- Les adresses IP. Derrière Render, l'API voyait l'adresse du relais pour tout le monde : c'est corrigé par `fix/api-proxys` (29/11/2026), qui fait confiance au relais de Render seulement. Avec D43, Vercel ajoute un relais de plus : l'API verrait sans doute l'adresse de Vercel, et les limites par adresse des visiteurs non connectés seraient de nouveau partagées. À vérifier avant la mise en service. **Recherché le 30/11/2026** : Vercel transmet l'adresse du visiteur à l'origine externe (`x-real-ip`, `x-forwarded-for`). Il conseille de ne s'y fier que pour les requêtes venues de Vercel, en ajoutant à chaque réécriture un en-tête secret (« transform » des routes de Vercel) que l'origine vérifie. Il faudrait donc :
+  - un secret partagé, saisi par Gloria sur Vercel et sur Render ;
+  - les réécritures de D43 déplacées de `next.config.ts` vers la configuration de routes de Vercel, seule à pouvoir ajouter cet en-tête ;
+  - un middleware de l'API qui reprend `x-real-ip` seulement quand le secret correspond.
+  Non préparé : cela ne s'essaie que sur Vercel. Sans ce travail, D43 fonctionne, mais les limites par adresse IP des visiteurs non connectés redeviennent communes à tous.
 
 ## Décisions prises le 17/10/2026
 
@@ -1423,7 +1427,9 @@ Constaté en lecture seule et dans le code :
 - L'API tourne sur Render (plan gratuit), dans le conteneur du `Dockerfile`. À chaque démarrage : `config:clear`, `route:clear`, `migrate --force`, puis `php artisan serve`. Les migrations partent donc seules à chaque déploiement.
 - En attendant `fix/api-production` : une seule requête à la fois, aucune file d'attente, aucune tâche planifiée.
 - En attendant `fix/api-proxys` : aucun proxy de confiance.
-- Le disque du conteneur est sans doute effacé à chaque déploiement ou réveil (plan gratuit) : à confirmer par Gloria.
+- Le disque du conteneur est sans doute effacé à chaque déploiement ou réveil (plan gratuit) : à confirmer par Gloria. Le test le plus simple : un logo envoyé avant le dernier déploiement s'affiche-t-il encore ? Si c'est confirmé, deux solutions (prix relevés le 30/11/2026 sur les sites de Render et de Cloudflare, à revérifier au moment de choisir) :
+  - **Disque persistant de Render** : il demande une instance payante. Starter : 7 $ par mois, 0,5 processeur, 512 Mo, sans mise en veille. Le disque coûte 0,25 $ par Go et par mois. Aucun changement de code : il suffit de monter le disque sur `storage/app`. C'est aussi le point 3 de D43, sortir du plan gratuit.
+  - **Cloudflare R2** (stockage compatible S3) : gratuit jusqu'à 10 Go, 1 million d'écritures et 10 millions de lectures par mois, sorties gratuites, puis 0,015 $ par Go et par mois. Il faut du code : disque S3 de Laravel et paquet Flysystem, pour les fichiers publics comme pour les fichiers privés (les liens signés fonctionnent avec S3). Il faut aussi un compte Cloudflare, et les clés saisies par Gloria sur Render.
 - La base de production est presque vide : aucune mission publique, aucune formation active.
 
 Points pour Gloria (détail dans `plans/pending/corrections-refonte.md`, partie G) :

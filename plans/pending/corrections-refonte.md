@@ -51,7 +51,10 @@ Demande : examiner tout le travail de la refonte (lots fusionnés et branches en
 16. Coordonnées de contact (D38).
 17. Constats déjà notés : questions de secours au vouvoiement (2b) ; arrivée signalable à tout moment et statut `expired` jamais posé (2c) ; boutons « Voir » et « Relancer manuellement » sans action, page de modification d'un projet reliée à rien (8d). **Décidés le 30/11/2026**, sauf la page de modification, laissée telle quelle. Branches : `fix/api-questions-tutoiement`, `fix/arrivee-jour-du-rendez-vous`, `fix/invitations-expiration`, `fix/admin-suivi-offres`.
 18. Base de production presque vide (aucune mission publique, aucune formation active).
-19. Activation de D43 (réglages Vercel et Render) et choix du stockage des fichiers (F14).
+19. Activation de D43 (réglages Vercel et Render) et choix du stockage des fichiers (F14). Recherches du 30/11/2026, détaillées dans le plan de la refonte (D43, « À vérifier avant la mise en service », et section Production) :
+    - **taille des envois relayés** : aucune limite documentée pour les réécritures externes, à essayer sur une prévisualisation ;
+    - **adresses IP** : il faut un en-tête secret ajouté par Vercel ;
+    - **stockage** : disque Render (instance payante à 7 $ par mois et 0,25 $ par Go, sans code) ou Cloudflare R2 (gratuit jusqu'à 10 Go, avec du code).
 20. PR Dependabot #1 et #2, ouvertes depuis janvier et en conflit. Vérifié le 30/11/2026 : toutes deux dépassées (`next` 16.0.10 et `phpunit` 11.5.50, alors que `main` a 16.4.3 et 11.5.57). À fermer sans les fusionner.
 
 ## Phases
