@@ -168,7 +168,7 @@ Vérifié quand : tous les vérificateurs vivent hors du dossier temporaire et r
 | 3 | Fait le 29/11 : tableau d'avancement à jour (#29 à #57), Vercel et limites des mesures corrigés, section Production |
 | 4 | Fait le 29/11 : `fix/front-nettoyage` envoyée ; Next.js 16.4.6 (7 avis corrigés, seuls `next` et `@next/*` changent) ; clé stable dans `FinalProjectForm` ; administration 47/47, axe : 20 écrans sans violation |
 | 5 | Fait le 29/11 : banc, PHP, Composer et vérificateurs copiés dans `C:\Users\PC\Desktop\jobsy-verification` (mode d'emploi, chemins relatifs, scripts de démarrage, d'arrêt, de régression et de suite de l'API) ; vérificateur des lots 1 à 3 reconstruit (27 contrôles, deux passages) |
-| 6 | Fait le 29/11 : régression finale verte (compte rendu ci-dessous) ; textes de PR prêts. Reste : ouvrir les PR, puis les fusions par Gloria |
+| 6 | Fait le 29/11 : régression finale verte (compte rendu ci-dessous) ; textes de PR prêts. PR fusionnées par Gloria le 30/11 (voir « Après la fusion ») |
 
 ## Compte rendu (29/11/2026)
 
@@ -189,7 +189,15 @@ Vérifié quand : tous les vérificateurs vivent hors du dossier temporaire et r
 - la mémoire sur Render ;
 - le relais réel de Render pour les adresses IP.
 
-**Reste à faire, hors de ce plan** :
-- ouvrir les PR, puis leur fusion par Gloria, #56 en premier ;
-- ses décisions (partie G) ;
-- ce fichier passera dans `plans/done/` une fois les PR fusionnées.
+## Après la fusion (30/11/2026)
+
+Gloria a fusionné les dix PR le 30/11/2026, entre 22 h 55 et 22 h 59 : #56 et #58 à #62 (corrections), #63 à #66 (constats des lots 2b, 2c et 8d). `main` : `12d65e9`.
+
+- Le code de `main` est identique à l'essai de fusion fait avant (même arbre).
+- CI de `main` verte (API et front) ; front déployé par Vercel.
+- **API** : 188 tests réussis ; `composer audit` sans faille.
+- **Bout en bout** (banc : API et front de `main`) : **20 vérificateurs, 581 contrôles, aucun échec**. Ce sont les 19 vérificateurs ci-dessus (561 contrôles), plus celui des constats (20). Le total de 562 donné dans la PR #62 était faux.
+- **Accessibilité** : 42 écrans refaits sans violation axe ; 20 écrans de l'administration sans violation, sans débordement et sans erreur dans la console.
+- **Render** : à 23 h 30, une demi-heure après les fusions, l'API en ligne n'avait pas encore le nouveau code : la route de relance des offres, ajoutée par #66, répondait 404. Les fusions du 27/11 y sont bien. À vérifier par Gloria dans le tableau de bord de Render : déploiement en cours, en échec, ou à lancer à la main. D'ici là, les documents des candidats ne s'ouvrent pas en ligne, car le front lit les liens signés de #56.
+
+Ce plan est terminé. Restent les décisions de Gloria (partie G) et les points de la section Production du plan de la refonte.
