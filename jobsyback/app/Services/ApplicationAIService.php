@@ -66,6 +66,7 @@ class ApplicationAIService
         2. Si le candidat est de Rang E ou D, pose des questions simples, ne les corse pas.
         3. Si la mission est ponctuelle, demande comment il gère l'efficacité immédiate.
         4. Ajoute un 'context_hint' pour chaque question pour expliquer au candidat ce que l'on cherche à évaluer.
+        5. Tutoie le candidat (« tu », jamais « vous »), dans les questions comme dans les 'context_hint' : l'interface de Jobsy le tutoie.
 
         FORMAT JSON ATTENDU :
         { \"questions\": [ { \"id\": 1, \"label\": \"La question ici...\", \"context_hint\": \"Le conseil ici...\" } ] }";
@@ -108,6 +109,7 @@ class ApplicationAIService
         1. **Zéro théorie** : Ne demande pas de définitions. Pose des questions sur un geste métier, une norme ou une résolution de problème liée à la mission.
         2. **Analyse de l'étape 1** : les réponses du candidat à l'étape 1 sont dans les données. Si une compétence y est revendiquée, vérifie-la.
         3. **Format Court** : La question doit appeler une réponse de maximum 280 caractères.
+        4. **Tutoiement** : tutoie le candidat (« tu », jamais « vous »), dans les questions comme dans les 'context_hint'.
 
         ### FORMAT JSON (STRICT)
         { \"questions\": [ { \"id\": 1, \"label\": \"Question ultra-spécifique\", \"context_hint\": \"Indice métier pour gagner du temps\" } ] }";
@@ -322,22 +324,22 @@ class ApplicationAIService
         ];
     }
 
-    /** Questions de secours si l'IA est indisponible : le candidat n'est pas bloqué. */
+    /** Questions de secours si l'IA est indisponible : le candidat n'est pas bloqué. Tutoiement, comme l'interface. */
     private function defaultMotivationQuestions(): array
     {
         return ['questions' => [
-            ['id' => 1, 'label' => "Qu'est-ce qui vous motive dans cette mission ?", 'context_hint' => "Nous évaluons votre compréhension de la mission et votre motivation."],
-            ['id' => 2, 'label' => "Quelles sont vos disponibilités pour réaliser cette mission ?", 'context_hint' => "Nous vérifions que vous pouvez vous engager sur les dates."],
-            ['id' => 3, 'label' => "Décrivez une expérience (même hors travail) où vous avez été fiable et ponctuel.", 'context_hint' => "Nous évaluons votre sérieux."],
+            ['id' => 1, 'label' => "Qu'est-ce qui te motive dans cette mission ?", 'context_hint' => "On regarde si tu as compris la mission et ce qui te donne envie de la faire."],
+            ['id' => 2, 'label' => "Quelles sont tes disponibilités pour cette mission ?", 'context_hint' => "On vérifie que tu peux t'engager sur les dates."],
+            ['id' => 3, 'label' => "Raconte une fois (même hors travail) où tu as été fiable et ponctuel.", 'context_hint' => "On regarde ton sérieux."],
         ]];
     }
 
     private function defaultTechnicalQuestions(): array
     {
         return ['questions' => [
-            ['id' => 1, 'label' => "Comment organiseriez-vous concrètement la première journée de cette mission ?", 'context_hint' => "Nous évaluons votre méthode."],
-            ['id' => 2, 'label' => "Quelle difficulté principale anticipez-vous et comment la résoudriez-vous ?", 'context_hint' => "Nous évaluons votre capacité à résoudre un problème."],
-            ['id' => 3, 'label' => "Quel outil ou quelle compétence de la mission maîtrisez-vous le mieux ? Donnez un exemple.", 'context_hint' => "Nous vérifions une compétence revendiquée."],
+            ['id' => 1, 'label' => "Comment organiserais-tu concrètement la première journée de cette mission ?", 'context_hint' => "On regarde ta méthode."],
+            ['id' => 2, 'label' => "Quelle difficulté principale vois-tu venir, et comment la résoudrais-tu ?", 'context_hint' => "On regarde comment tu résous un problème."],
+            ['id' => 3, 'label' => "Quel outil ou quelle compétence de la mission maîtrises-tu le mieux ? Donne un exemple.", 'context_hint' => "On vérifie une compétence que tu annonces."],
         ]];
     }
 }
