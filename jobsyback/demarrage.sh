@@ -1,0 +1,16 @@
+#!/bin/sh
+# Démarrage du conteneur (Dockerfile) : préparation, tâches de fond, puis serveur web.
+set -e
+
+php artisan config:clear
+php artisan route:clear
+php artisan migrate --force
+
+# File d'attente (analyse des CV, notes des candidatures, e-mails et notifications) et tâches planifiées
+# (relances toutes les heures). Chacune tourne en boucle en arrière-plan : si elle s'arrête, elle repart
+# 10 secondes plus tard, et le serveur web ne l'attend jamais.
+( while true; do php artisan queue:work --max-time=3600 || true; sleep 10; done ) &
+( while true; do php artisan schedule:work || true; sleep 10; done ) &
+
+# Plusieurs requêtes à la fois : PHP_CLI_SERVER_WORKERS (Dockerfile) n'est pris en compte qu'avec --no-reload
+exec php artisan serve --host=0.0.0.0 --port=80 --no-reload
