@@ -1429,9 +1429,9 @@ Constaté en lecture seule et dans le code :
 Points pour Gloria (détail dans `plans/pending/corrections-refonte.md`, partie G) :
 - fusionner #56 en priorité, puis les branches des corrections ;
 - coordonnées de contact (D38) ;
-- constats des lots 2b, 2c et 8d (sous le tableau) ;
+- constat restant du lot 8d : la page de modification d'un projet final, reliée à rien (sous le tableau). Les autres constats des lots 2b, 2c et 8d ont été décidés le 30/11/2026 et sont traités dans quatre branches ;
 - activation de D43 et choix du stockage des fichiers ;
-- PR Dependabot #1 et #2, ouvertes depuis janvier et en conflit.
+- PR Dependabot #1 et #2 : dépassées (`main` a déjà des versions plus récentes de `next` et de `phpunit`), à fermer sans les fusionner.
 
 ## Avancement
 
@@ -1487,14 +1487,14 @@ Points pour Gloria (détail dans `plans/pending/corrections-refonte.md`, partie 
 | Corrections du 29/11/2026 | Branches envoyées, PR à ouvrir | — | Voir `plans/pending/corrections-refonte.md` : dépendances de sécurité (l'audit de la CI repasse), proxys de confiance, file d'attente et planificateur dans le `Dockerfile` |
 
 Constats pour Gloria (lot 8d) :
-- Dans le suivi des offres d'une mission (administration, Entreprises, puis les missions d'une entreprise), les boutons « Voir » et « Relancer manuellement » n'ont aucune action. Ils sont gardés et nommés, en attendant de savoir ce qu'ils doivent faire.
+- Dans le suivi des offres d'une mission (administration, Entreprises, puis les missions d'une entreprise), les boutons « Voir » et « Relancer manuellement » n'ont aucune action. Ils sont gardés et nommés, en attendant de savoir ce qu'ils doivent faire. **Décidé le 30/11/2026** : « Voir » ouvre l'offre, « Relancer » renvoie le rappel par e-mail (branche `fix/admin-suivi-offres`).
 - La page de modification d'un projet final (`/dashboard/admin/courses/{id}/final_project/{id}`) n'est atteinte par aucun lien : la modification se fait depuis la liste des projets. Elle est corrigée, mais elle pourrait être supprimée.
 
-Constat pour Gloria (lot 2b) : les questions de secours de l'API, servies quand l'IA est indisponible, vouvoient le candidat (« Qu'est-ce qui vous motive… »), alors que l'interface le tutoie. À harmoniser dans `ApplicationAIService` si elle le souhaite.
+Constat pour Gloria (lot 2b) : les questions de secours de l'API, servies quand l'IA est indisponible, vouvoient le candidat (« Qu'est-ce qui vous motive… »), alors que l'interface le tutoie. À harmoniser dans `ApplicationAIService` si elle le souhaite. **Décidé le 30/11/2026** : tutoiement, pour les questions de secours et dans les consignes données à l'IA (branche `fix/api-questions-tutoiement`).
 
 Constats pour Gloria (lot 2c) :
-- Le candidat peut signaler son arrivée à tout moment, même plusieurs jours avant le rendez-vous : l'API ne compare pas avec `start_date`. Le front le rappelle (« une fois sur place, le jour du rendez-vous ») sans bloquer. Faut-il une règle côté API ?
-- Le statut `expired` des propositions est prévu dans les commentaires de l'API, mais rien ne l'attribue : une invitation sans réponse reste en attente indéfiniment.
+- Le candidat peut signaler son arrivée à tout moment, même plusieurs jours avant le rendez-vous : l'API ne compare pas avec `start_date`. Le front le rappelle (« une fois sur place, le jour du rendez-vous ») sans bloquer. Faut-il une règle côté API ? **Décidé le 30/11/2026** : pas avant le jour du rendez-vous, compté à l'heure du Bénin. Après, c'est encore possible, sinon l'entreprise ne pourrait plus démarrer la mission (branche `fix/arrivee-jour-du-rendez-vous`).
+- Le statut `expired` des propositions est prévu dans les commentaires de l'API, mais rien ne l'attribue : une invitation sans réponse reste en attente indéfiniment. **Décidé le 30/11/2026** : expiration au bout de 7 jours, avec une tâche planifiée ; les réponses et les listes le vérifient aussi d'elles-mêmes (branche `fix/invitations-expiration`).
 - Le message de refus des liens de l'e-mail affirmait « L'entreprise en a été informée » alors qu'aucune notification n'est envoyée. Il est corrigé sur `feat/api-reponse-propositions`.
 
 Constats sur l'API faits pendant le lot 1, corrigés sur la branche `fix/api-propositions-inscriptions` (PR #6, fusionnée le 18/10/2026) :
