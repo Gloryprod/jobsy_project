@@ -72,6 +72,9 @@ class ProposalResponseService
 
     private function assertPending(MissionProposal $proposition): void
     {
+        if ($proposition->estExpiree()) {
+            throw new ProposalResponseException('Cette invitation a expiré : elle restait valable ' . MissionProposal::DUREE_VALIDITE_JOURS . ' jours sans réponse.', 410);
+        }
         if ($proposition->status !== 'pending') {
             throw new ProposalResponseException('Cette invitation a déjà reçu une réponse.', 409);
         }

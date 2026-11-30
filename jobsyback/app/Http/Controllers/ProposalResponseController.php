@@ -26,8 +26,17 @@ class ProposalResponseController extends Controller
         return $this->confirmation($request, $proposal, 'decline', 'Décliner cette proposition ?', "Confirmez pour indiquer à l'entreprise que vous n'êtes pas disponible : elle verra votre réponse dans le suivi de ses propositions.", 'Oui, je décline');
     }
 
-    private function confirmation(Request $request, MissionProposal $proposal, string $type, string $title, string $message, string $label)
+    /** Proposition expirée ou déjà traitée : la page le dit, sans rien enregistrer. Null si elle attend encore une réponse. */
+    private function etatFinal(MissionProposal $proposal)
     {
+        if ($proposal->estExpiree()) {
+            return response()->view('proposals.response_status', [
+                'type' => 'info',
+                'title' => 'Proposition expirée',
+                'message' => 'Cette proposition de mission a expiré : elle restait valable ' . MissionProposal::DUREE_VALIDITE_JOURS . ' jours sans réponse.',
+            ]);
+        }
+
         if ($proposal->status !== 'pending') {
             return response()->view('proposals.response_status', [
                 'type' => 'info',
@@ -35,6 +44,15 @@ class ProposalResponseController extends Controller
                 'message' => 'Vous avez déjà ' . ($proposal->status === 'accepted' ? 'accepté' : 'décliné') . ' cette proposition de mission.',
                 'status' => $proposal->status
             ]);
+        }
+
+        return null;
+    }
+
+    private function confirmation(Request $request, MissionProposal $proposal, string $type, string $title, string $message, string $label)
+    {
+        if ($vue = $this->etatFinal($proposal)) {
+            return $vue;
         }
 
         return response()->view('proposals.response_status', [
@@ -62,14 +80,9 @@ class ProposalResponseController extends Controller
             ], 401);
         }
 
-        // 2. Si la proposition a déjà été traitée
-        if ($proposal->status !== 'pending') {
-            return response()->view('proposals.response_status', [
-                'type' => 'info',
-                'title' => 'Proposition déjà traitée',
-                'message' => 'Vous avez déjà ' . ($proposal->status === 'accepted' ? 'accepté' : 'décliné') . ' cette proposition de mission.',
-                'status' => $proposal->status
-            ]);
+        // 2. Si la proposition a déjà été traitée ou a expiré
+        if ($vue = $this->etatFinal($proposal)) {
+            return $vue;
         }
 
         // 3. Réponse enregistrée sous verrou (une seule réponse possible), candidature créée, entreprise prévenue
@@ -114,13 +127,8 @@ class ProposalResponseController extends Controller
             ], 401);
         }
 
-        if ($proposal->status !== 'pending') {
-            return response()->view('proposals.response_status', [
-                'type' => 'info',
-                'title' => 'Proposition déjà traitée',
-                'message' => 'Vous avez déjà ' . ($proposal->status === 'accepted' ? 'accepté' : 'décliné') . ' cette proposition de mission.',
-                'status' => $proposal->status
-            ]);
+        if ($vue = $this->etatFinal($proposal)) {
+            return $vue;
         }
 
         try {

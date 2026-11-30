@@ -59,16 +59,18 @@ export type Inscription = {
   course: { id: number; title: string; reward_xp?: number | null } | null;
 };
 
-/** GET /candidat/proposals (CandidatProposalController::index). Pas de date limite en base. */
+/** GET /candidat/proposals (CandidatProposalController::index). */
 export type Proposition = {
   id: number;
   mission_id?: number | null;
-  /** pending, accepted, declined (expired est prévu par l'API mais n'est attribué nulle part aujourd'hui) */
+  /** pending, accepted, declined, ou expired : sans réponse 7 jours après l'envoi (MissionProposal::DUREE_VALIDITE_JOURS) */
   status: string;
   subject: string;
   /** Texte riche saisi par l'entreprise : à afficher avec SafeHtml */
   message: string;
   sent_at?: string | null;
+  /** Fin de validité de l'invitation tant qu'elle attend une réponse */
+  expires_at?: string | null;
   responded_at?: string | null;
   mission: {
     id: number | null;
