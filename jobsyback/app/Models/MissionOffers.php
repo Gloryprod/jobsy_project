@@ -15,6 +15,15 @@ class MissionOffers extends Model
      */
     public const CONTRACT_DISK = 'local';
 
+    /** Fuseau des rendez-vous (Bénin) : le jour du rendez-vous se compte à l'heure locale, pas en UTC. */
+    public const FUSEAU = 'Africa/Porto-Novo';
+
+    /** Avant le jour du rendez-vous, le candidat ne peut pas signaler son arrivée. */
+    public function avantLeRendezVous(): bool
+    {
+        return $this->start_date !== null && now(self::FUSEAU)->toDateString() < $this->start_date->toDateString();
+    }
+
     protected $fillable = [
         'application_id',
         'start_date',

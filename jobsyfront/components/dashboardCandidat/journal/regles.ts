@@ -1,5 +1,6 @@
 // Règles du suivi d'une offre de mission, calquées sur l'API (MissionsController::respond, MissionTrackingController).
 // Fonctions pures, sans appel réseau.
+import { formaterJour } from "@/lib/formats";
 import { XP_MISSION_VALIDEE } from "@/lib/recompense";
 import type { OffreDetaillee } from "./types";
 
@@ -71,20 +72,37 @@ export function etapesMission(offre: OffreDetaillee): EtapeMission[] {
   );
 }
 
-/** Action que le candidat peut faire maintenant (MissionTrackingController l'accepte à ce statut seulement). */
-export function actionCandidat(offre: OffreDetaillee): { statut: string; libelle: string; aide: string } | null {
+/** « 2026-12-03 » à l'heure du Bénin, comme l'API (MissionOffers::FUSEAU) */
+const jourAuBenin = (instant: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Porto-Novo" }).format(new Date(instant));
+
+/**
+ * Action que le candidat peut faire maintenant (MissionTrackingController l'accepte à ce statut seulement).
+ * Avant le jour du rendez-vous, l'API refuse l'arrivée : l'action est annoncée mais bloquée.
+ * `maintenant` vaut null tant que l'heure du navigateur n'est pas connue : rien n'est bloqué, l'API tranche.
+ */
+export function actionCandidat(
+  offre: OffreDetaillee,
+  maintenant: number | null,
+): { statut: string; libelle: string; aide: string; bloquee: boolean } | null {
   switch (offre.status ?? "accepted") {
-    case "accepted":
+    case "accepted": {
+      const jourRendezVous = offre.start_date?.slice(0, 10) ?? null;
+      const avant = maintenant !== null && jourRendezVous !== null && jourAuBenin(maintenant) < jourRendezVous;
       return {
         statut: "service_started",
         libelle: "Signaler mon arrivée",
-        aide: "Une fois sur place, le jour du rendez-vous. L'entreprise confirmera ensuite ta présence.",
+        aide: avant
+          ? `Tu pourras signaler ton arrivée le jour du rendez-vous, ${formaterJour(offre.start_date)}, une fois sur place.`
+          : "Une fois sur place, le jour du rendez-vous. L'entreprise confirmera ensuite ta présence.",
+        bloquee: avant,
       };
+    }
     case "in_progress":
       return {
         statut: "work_finished",
         libelle: "Déclarer la mission terminée",
         aide: "Quand le travail est fini. L'entreprise le vérifie, puis valide la mission.",
+        bloquee: false,
       };
     default:
       return null;

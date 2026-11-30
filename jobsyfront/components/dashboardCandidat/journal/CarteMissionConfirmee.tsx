@@ -7,7 +7,7 @@ import { telechargerContrat } from "@/lib/contrats";
 import { messageErreur, statutErreur } from "@/lib/erreurs";
 import { formaterFcfa } from "@/lib/formats";
 import { COMMISSION_AFFICHEE, partageRecompense, XP_MISSION_VALIDEE } from "@/lib/recompense";
-import { BoutonSysteme, FenetreSysteme, LignesValeurs } from "@/components/systeme";
+import { BoutonSysteme, FenetreSysteme, LignesValeurs, useMaintenant } from "@/components/systeme";
 import { lignesRecompense } from "../commun/lignesRecompense";
 import { Alerte } from "../epreuve/Alerte";
 import { DetailsRendezVous } from "./DetailsRendezVous";
@@ -99,7 +99,8 @@ export function CarteMissionConfirmee({ offre, onMiseAJour }: { offre: OffreDeta
 
   const mission = offre.application?.mission ?? null;
   const statut = offre.status ?? "accepted";
-  const action = actionCandidat(offre);
+  const maintenant = useMaintenant();
+  const action = actionCandidat(offre, maintenant);
   const partage = partageRecompense(mission?.reward);
   const etapes = etapesMission(offre);
   const recompenseScellee = offre.payment_status === "locked";
@@ -179,10 +180,18 @@ export function CarteMissionConfirmee({ offre, onMiseAJour }: { offre: OffreDeta
 
         {action && (
           <div className="grid gap-2">
-            <BoutonSysteme onClick={agir} chargement={envoi} className="justify-self-start">
+            <BoutonSysteme
+              onClick={agir}
+              chargement={envoi}
+              disabled={action.bloquee}
+              aria-describedby={`aide-action-${offre.id}`}
+              className="justify-self-start"
+            >
               {action.libelle}
             </BoutonSysteme>
-            <p className="text-sm text-systeme-attenue">{action.aide}</p>
+            <p id={`aide-action-${offre.id}`} className="text-sm text-systeme-attenue">
+              {action.aide}
+            </p>
           </div>
         )}
       </FenetreSysteme>
