@@ -12,6 +12,7 @@ use App\Http\Controllers\Candidat\CandidatController;
 use App\Http\Controllers\Candidat\ExamSubmissionController;
 use App\Http\Controllers\Candidat\DiplomeController;
 use App\Http\Controllers\Candidat\FormationController;
+use App\Http\Controllers\Candidat\JetonController;
 use App\Http\Controllers\Auth\RefreshTokenController;
 use App\Http\Controllers\Candidat\CandidatureController;
 use App\Http\Controllers\Candidat\CourseCatalogueController;
@@ -200,6 +201,8 @@ Route::middleware(['auth:sanctum', 'role:JEUNE', 'access.token'])->group(functio
     // Réponse aux propositions depuis l'application (même règle que les liens de l'e-mail)
     Route::post('/candidat/proposals/{proposal}/accept', [CandidatProposalController::class, 'accept']);
     Route::post('/candidat/proposals/{proposal}/decline', [CandidatProposalController::class, 'decline']);
+    // Solde et journal des jetons (lot J1)
+    Route::get('/candidat/jetons', [JetonController::class, 'index']);
 
 });
 

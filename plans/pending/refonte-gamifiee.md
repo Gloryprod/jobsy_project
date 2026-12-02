@@ -1300,6 +1300,28 @@ Le lot 8 regroupe quatre chantiers de nature différente. Il est découpé comme
   - un middleware de l'API qui reprend `x-real-ip` seulement quand le secret correspond.
   Non préparé : cela ne s'essaie que sur Vercel. Sans ce travail, D43 fonctionne, mais les limites par adresse IP des visiteurs non connectés redeviennent communes à tous.
 
+## Lot J1 : les jetons, côté API (plan détaillé du 03/12/2026)
+
+**But** : le candidat gagne des jetons par son activité réelle, et l'API garde un journal fiable de ses mouvements. L'affichage vient au lot J4, l'achat au lot J2 et la dépense (révision) au lot J3. Décisions : D44.
+
+**API** :
+- Table `mouvements_jetons` : candidat, montant (positif pour un gain, négatif pour une dépense), motif, référence unique. Le solde est la somme des mouvements.
+- `config/jetons.php` : le barème proposé le 17/10/2026 (bienvenue 10, mission validée 10, formation terminée 5). Un montant à 0 désactive un gain.
+- `JetonService::crediter` : un gain n'est crédité qu'une fois par référence (`bienvenue:{candidat}`, `mission_offer:{offre}`, `enrollment:{inscription}`). Un motif inconnu est refusé.
+- Les gains sont branchés à trois endroits :
+  - l'analyse du CV (bienvenue) ;
+  - la validation d'une mission par l'entreprise, dans la même transaction que les 250 XP et le paiement ;
+  - la certification d'une formation.
+- Rattrapage unique au déploiement : CV déjà analysés, missions déjà validées et formations déjà certifiées, datés du gain d'origine.
+- `GET /api/candidat/jetons` (candidats seulement) : solde et 50 derniers mouvements.
+
+**Vérification** : 9 tests (`JetonsTest`). Ils couvrent le gain unique, le rattrapage rejoué deux fois, l'analyse d'un vrai PDF et la route réservée aux candidats. Suite complète : 197 tests.
+
+**Pour la suite** :
+- J2 (achat de packs) attend les prix et les conditions de vente ;
+- J3 (révision) attend les formations de base (C1) ;
+- J4 (front) affichera le solde dans le Trésor.
+
 ## Décisions prises le 17/10/2026
 
 1. Le concept « deux couches » (réalité claire, fenêtres du Système sombres par-dessus) est la direction.
@@ -1359,7 +1381,7 @@ Repères à confirmer :
 
 ## Zones floues (à préciser au moment du lot concerné)
 
-- **Validation du barème des jetons** (lots J1 et J2) : la proposition ci-dessus est à valider par Gloria.
+- **Validation du barème des jetons** (lots J1 et J2) : la proposition ci-dessus est à valider par Gloria. Le lot J1 l'utilise en attendant (D44).
 - **Prix des formations de base** (lot C1) : c'est la principale source de revenu prévue. Ces prix sont à fixer à part.
 - **Conditions de vente des jetons** (lot J2) : il faut des conditions générales de vente et une règle de remboursement avant de vendre quoi que ce soit. C'est à faire relire par une personne compétente au Bénin.
 - **Contenu des formations de base** (lot C1) : il est écrit par l'équipe. Le lot J3 ne peut pas sortir sans au moins une formation de base et ses questions.
@@ -1419,6 +1441,7 @@ Repères à confirmer :
   1. ~~Corriger le déploiement Vercel~~ : déjà fait par Gloria le 16/10/2026. Vérifié le 29/11/2026 : `/` et `/formations` répondent, `/jobsyfront/package.json` renvoie 404. Ce point disait à tort que le front n'était pas construit.
   2. Servir l'API sous le domaine du front (réécritures de Next.js ou de Vercel vers Render). Plus aucune requête de vérification, cookies du même site, et un rendu des tableaux de bord côté serveur devient possible ensuite. Demande de revoir la configuration des cookies et de Sanctum.
   3. Sortir l'API du plan gratuit de Render, qui la met en veille : la première visite attend son réveil.
+- D44 (lot J1, 03/12/2026, porteur) : les jetons sont construits avec le barème proposé le 17/10/2026, réuni dans `config/jetons.php` en attendant la validation de Gloria. Les comptes existants reçoivent une seule fois les jetons qu'ils auraient gagnés. Le bonus de bienvenue se déclenche à l'analyse du CV, la première quête de l'Éveil.
 
 ## Production (examen du 29/11/2026)
 

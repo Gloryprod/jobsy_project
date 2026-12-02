@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\JetonService;
 use App\Services\RankService;
 use Illuminate\Database\Eloquent\Model;
 use Carbon\Carbon;
@@ -211,6 +212,7 @@ class Enrollment extends Model
             $this->candidat->update(['score' => $this->candidat->score + $this->course->reward_xp]);
             // Le rang suit l'expérience réelle : l'XP de la formation peut faire passer au rang supérieur
             app(RankService::class)->syncRankWithScore($this->candidat);
+            app(JetonService::class)->crediter($this->candidat_id, 'formation_terminee', "enrollment:{$this->id}");
 
             $deliveredSkills = $this->course->delivered_skills ?? [];
 

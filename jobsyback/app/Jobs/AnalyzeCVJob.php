@@ -10,6 +10,7 @@ use Illuminate\Foundation\Queue\Queueable;
 use App\Services\Cv\CVParserService;
 use Illuminate\Support\Facades\Log;
 use App\Models\CvDatas;
+use App\Services\JetonService;
 
 class AnalyzeCVJob implements ShouldQueue
 {
@@ -87,6 +88,8 @@ class AnalyzeCVJob implements ShouldQueue
                 );
 
                 processSkillsFromIA($user, $structuredData['Skills'] ?? []);
+                // Bonus de bienvenue, une seule fois : la première révision est offerte (lot J1)
+                app(JetonService::class)->crediter($user->id, 'bienvenue', "bienvenue:{$user->id}");
             }
 
             Log::info('INFORMATION SAVED', ['candidat' => $this->userId]);
