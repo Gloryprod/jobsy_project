@@ -198,6 +198,7 @@ Gloria a fusionné les dix PR le 30/11/2026, entre 22 h 55 et 22 h 59 : #56 et #
 - **API** : 188 tests réussis ; `composer audit` sans faille.
 - **Bout en bout** (banc : API et front de `main`) : **20 vérificateurs, 581 contrôles, aucun échec**. Ce sont les 19 vérificateurs ci-dessus (561 contrôles), plus celui des constats (20). Le total de 562 donné dans la PR #62 était faux.
 - **Accessibilité** : 42 écrans refaits sans violation axe ; 20 écrans de l'administration sans violation, sans débordement et sans erreur dans la console.
-- **Render** : à 23 h 30, une demi-heure après les fusions, l'API en ligne n'avait pas encore le nouveau code : la route de relance des offres, ajoutée par #66, répondait 404. Les fusions du 27/11 y sont bien. À vérifier par Gloria dans le tableau de bord de Render : déploiement en cours, en échec, ou à lancer à la main. D'ici là, les documents des candidats ne s'ouvrent pas en ligne, car le front lit les liens signés de #56.
+- **Render** : le nouveau code est en ligne, vérifié le 03/12/2026 de deux façons. Le détail des erreurs montre Laravel 12.74.0, la version apportée par #58. La route de relance des offres (#66) cherche bien l'offre demandée. Le 30/11, j'avais conclu à tort l'inverse : ma sonde visait une adresse fausse (`/api/admin/...`, alors que la route est `/api/mission-offers/{offer}/remind`).
+- **Mode débogage actif en production** (constaté le 03/12/2026) : les erreurs de l'API renvoient le fichier, la ligne et la pile d'appels. À corriger par Gloria sur Render : `APP_DEBUG=false`.
 
 Ce plan est terminé. Restent les décisions de Gloria (partie G) et les points de la section Production du plan de la refonte.
