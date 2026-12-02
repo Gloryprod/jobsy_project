@@ -60,3 +60,72 @@ jobs:
       # Bloquant sur les vulnérabilités critiques uniquement (restent des avis non corrigés en amont : quill, kkiapay)
       - name: Vulnérabilités connues des dépendances
         run: npm audit --omit=dev --audit-level=critical
+
+  image-api:
+    name: API — image Docker démarrée comme sur Render
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: jobsy
+          POSTGRES_USER: jobsy
+          # Base jetable du job : aucun mot de passe
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U jobsy"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construction de l'image (jobsyback/Dockerfile)
+        run: docker build -t jobsy-api jobsyback
+
+      # 512 Mo, comme le plan gratuit de Render ; sans fichier .env, comme sur Render
+      - name: Démarrage (demarrage.sh), PostgreSQL, 512 Mo
+        run: |
+          docker run -d --name api --network host --memory 512m \
+            -e APP_KEY="base64:$(openssl rand -base64 32)" -e APP_ENV=production -e APP_DEBUG=false \
+            -e APP_URL=http://127.0.0.1 -e LOG_CHANNEL=stderr -e MAIL_MAILER=log -e QUEUE_CONNECTION=database \
+            -e DB_CONNECTION=pgsql -e DB_HOST=127.0.0.1 -e DB_PORT=5432 -e DB_DATABASE=jobsy -e DB_USERNAME=jobsy -e DB_PASSWORD= \
+            jobsy-api
+          for i in $(seq 1 90); do
+            curl -fsS -o /dev/null http://127.0.0.1/up && exit 0
+            docker inspect -f '{{.State.Running}}' api | grep -q true || { echo "::error::Le conteneur s'est arrêté"; exit 1; }
+            sleep 2
+          done
+          echo "::error::/up ne répond pas après 3 minutes"; exit 1
+
+      - name: Migrations passées sur PostgreSQL
+        run: |
+          docker exec api php artisan migrate:status > migrations.txt
+          tail -5 migrations.txt
+          if grep -q Pending migrations.txt; then echo "::error::Migrations en attente"; exit 1; fi
+
+      - name: Routes de main présentes (relance d'une offre sans compte → 401)
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Accept: application/json' http://127.0.0.1/api/admin/mission-offers/1/remind)
+          echo "Réponse : $code"; test "$code" = 401
+
+      - name: Serveur à 4 processus, file d'attente et planificateur
+        run: |
+          docker top api -eo args | tee processus.txt
+          grep -q 'queue:work' processus.txt
+          grep -q 'schedule:work' processus.txt
+          serveur=$(grep -c -- '-S 0.0.0.0:80' processus.txt || true)
+          memoire=$(docker stats --no-stream --format '{{.MemUsage}}' api)
+          echo "::notice title=Image de l'API::$serveur processus du serveur PHP ; mémoire du conteneur : $memoire"
+          test "$serveur" -ge 4
+
+      # En cas d'échec, les dernières lignes passent aussi en annotation, lisible sans compte
+      - name: Journaux du conteneur
+        if: always()
+        run: |
+          docker logs api > journaux.txt 2>&1 || true
+          tail -100 journaux.txt
+          if [ "${{ job.status }}" != success ]; then
+            echo "::error title=Dernières lignes des journaux::$(tail -15 journaux.txt | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')"
+          fi
