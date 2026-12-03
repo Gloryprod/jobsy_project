@@ -17,33 +17,29 @@ class ProfileController extends Controller
             return apiResponse(null, 'Profil candidat introuvable.', 'error', 404);
         }
 
-        // --- MISE À JOUR DU STREAK ET DE LA VITALITÉ À CHAQUE CHARGEMENT DU PROFIL ---
+        // --- SÉRIE ET DERNIÈRE ACTIVITÉ À CHAQUE CHARGEMENT DU PROFIL ---
+        // La vitalité ne change plus ici (lot J3) : la tâche quotidienne app:vitalite la baisse après 14 jours
+        // d'absence, et seule une révision réussie la remonte.
         $now = \Carbon\Carbon::now();
         $lastActivity = $candidat->last_activity_at ? \Carbon\Carbon::parse($candidat->last_activity_at) : null;
 
         $streakCount = $candidat->streak_count ?? 1;
-        $vitality = $candidat->vitality ?? 100;
 
         if (!$lastActivity) {
             // Première activité enregistrée
             $streakCount = 1;
-            $vitality = 100;
         } elseif ($lastActivity->isYesterday()) {
             // Activité hier -> On incrémente le streak d'un jour
             $streakCount += 1;
-            $vitality = min(100, $vitality + 5); // Petit bonus de vitalité
         } elseif ($lastActivity->isToday()) {
             // Déjà actif aujourd'hui, on ne change rien au streak
         } else {
-            // Plus de 48h sans connexion -> Baisse de vitalité et reset du streak
+            // Plus d'un jour sans activité : la série repart de 1
             $streakCount = 1;
-            $vitality = max(20, $vitality - 15);
         }
 
-        // Enregistrement des métriques de gamification
         $candidat->update([
             'streak_count' => $streakCount,
-            'vitality' => $vitality,
             'last_activity_at' => $now,
         ]);
 

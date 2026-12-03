@@ -13,6 +13,7 @@ use App\Http\Controllers\Candidat\ExamSubmissionController;
 use App\Http\Controllers\Candidat\DiplomeController;
 use App\Http\Controllers\Candidat\FormationController;
 use App\Http\Controllers\Candidat\JetonController;
+use App\Http\Controllers\Candidat\RevisionController;
 use App\Http\Controllers\Auth\RefreshTokenController;
 use App\Http\Controllers\Candidat\CandidatureController;
 use App\Http\Controllers\Candidat\CourseCatalogueController;
@@ -203,6 +204,10 @@ Route::middleware(['auth:sanctum', 'role:JEUNE', 'access.token'])->group(functio
     Route::post('/candidat/proposals/{proposal}/decline', [CandidatProposalController::class, 'decline']);
     // Solde et journal des jetons (lot J1)
     Route::get('/candidat/jetons', [JetonController::class, 'index']);
+    // Révision : remet la vitalité à 100 contre des jetons (lot J3)
+    Route::get('/candidat/revision', [RevisionController::class, 'etat']);
+    Route::post('/candidat/revision', [RevisionController::class, 'commencer']);
+    Route::post('/candidat/revision/{revision}/reponses', [RevisionController::class, 'repondre']);
 
 });
 

@@ -35,6 +35,7 @@ class CourseRequest extends FormRequest
             'delivered_skills.*'    => 'string',
             'reward_xp' => 'required|integer|min:0',
             'reward_asset' => 'nullable|string|max:255',
+            'formation_de_base' => 'sometimes|boolean',
         ];
     }
 }
