@@ -6,6 +6,7 @@ use App\Exceptions\WalletException;
 use App\Mail\ContractSignedMail;
 use App\Models\MissionOffers;
 use App\Services\BadgeEvaluatorService;
+use App\Services\JetonService;
 use App\Services\RankService;
 use App\Services\WalletService;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -160,6 +161,7 @@ class MissionTrackingController extends Controller
                         $candidat->increment('score', 250);
                         // Le rang suit l'expérience réelle : les 250 XP peuvent faire passer au rang supérieur
                         app(RankService::class)->syncRankWithScore($candidat);
+                        app(JetonService::class)->crediter($candidat->id, 'mission_validee', "mission_offer:{$offer->id}");
                         $this->walletService->processFinalPayment($offer); // 10% de commission
                     });
                 } catch (WalletException $e) {
