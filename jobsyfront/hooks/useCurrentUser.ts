@@ -1,7 +1,7 @@
 'use client';
 
 import useSWR from "swr";
-import api from "@/lib/api";
+import api, { estSessionRefusee } from "@/lib/api";
 
 /**
  * L'utilisateur connecté (GET /user), lu une seule fois par page : le contexte (UserProvider) et la garde (useAuth)
@@ -9,7 +9,12 @@ import api from "@/lib/api";
  */
 export const CLE_UTILISATEUR = "/user";
 export const lireUtilisateur = (url: string) => api.get(url).then((reponse) => reponse.data);
-export const OPTIONS_UTILISATEUR = { revalidateOnFocus: false, shouldRetryOnError: false };
+// Une erreur passagère (réseau, API qui se réveille) est retentée trois fois ; une session refusée (401) ne l'est pas
+export const OPTIONS_UTILISATEUR = {
+  revalidateOnFocus: false,
+  shouldRetryOnError: (erreur: Error) => !estSessionRefusee(erreur),
+  errorRetryCount: 3,
+};
 
 export function useCurrentUser() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
