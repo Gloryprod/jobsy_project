@@ -36,6 +36,10 @@ const NO_REFRESH_PATHS = ["/login", "/register", "/refresh", "/forgot-password",
 
 type RetriableRequest = InternalAxiosRequestConfig & { _retry?: boolean };
 
+/** Session refusée par l'API (401) : seul cas où l'on renvoie à la connexion. Réseau coupé, API qui se réveille
+ * ou erreur du serveur ne disent rien de la session : la requête échoue, la personne reste connectée. */
+export const estSessionRefusee = (erreur: unknown) => axios.isAxiosError(erreur) && erreur.response?.status === 401;
+
 let refreshPromise: Promise<void> | null = null;
 
 // Un seul appel /refresh à la fois : les requêtes en échec simultanées attendent le même renouvellement
@@ -72,8 +76,8 @@ api.interceptors.response.use(
         await refreshSession();
         return api(originalRequest);
       } catch (refreshError) {
-        // 🚪 Logout forcé
-        if (typeof window !== "undefined" && window.location.pathname !== "/login") {
+        // 🚪 Logout forcé, seulement si l'API refuse le renouvellement
+        if (estSessionRefusee(refreshError) && typeof window !== "undefined" && window.location.pathname !== "/login") {
           window.location.href = "/login";
         }
 
