@@ -105,10 +105,11 @@ jobs:
           tail -5 migrations.txt
           if grep -q Pending migrations.txt; then echo "::error::Migrations en attente"; exit 1; fi
 
-      - name: Routes de main présentes (relance d'une offre sans compte → 401)
+      - name: L'API répond en lisant PostgreSQL (formations publiques → 200)
         run: |
-          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Accept: application/json' http://127.0.0.1/api/admin/mission-offers/1/remind)
-          echo "Réponse : $code"; test "$code" = 401
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: application/json' http://127.0.0.1/api/public_courses)
+          echo "Réponse : $code"
+          if [ "$code" != 200 ]; then echo "::error::/api/public_courses a répondu $code"; exit 1; fi
 
       - name: Serveur à 4 processus, file d'attente et planificateur
         run: |
