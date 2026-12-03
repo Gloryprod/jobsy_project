@@ -1425,14 +1425,16 @@ Repères à confirmer :
 Constaté en lecture seule et dans le code :
 - Le front est construit et servi par Vercel.
 - L'API tourne sur Render (plan gratuit), dans le conteneur du `Dockerfile`. À chaque démarrage : `config:clear`, `route:clear`, `migrate --force`, puis `php artisan serve`. Les migrations partent donc seules à chaque déploiement.
-- Jusqu'au 30/11/2026 : une seule requête à la fois, aucune file d'attente, aucune tâche planifiée, aucun proxy de confiance. Corrigé par #60 et #59, fusionnées le 30/11/2026. Le 30/11/2026 à 23 h 30, Render n'avait pas encore déployé ces fusions : à vérifier par Gloria.
+- Jusqu'au 30/11/2026 : une seule requête à la fois, aucune file d'attente, aucune tâche planifiée, aucun proxy de confiance. Corrigé par #60 et #59, fusionnées le 30/11/2026 et en ligne (vérifié le 03/12/2026). Les 4 processus, la file d'attente et le planificateur ne se voient pas de l'extérieur : à confirmer dans les journaux de Render.
 - Le disque du conteneur est sans doute effacé à chaque déploiement ou réveil (plan gratuit) : à confirmer par Gloria. Le test le plus simple : un logo envoyé avant le dernier déploiement s'affiche-t-il encore ? Si c'est confirmé, deux solutions (prix relevés le 30/11/2026 sur les sites de Render et de Cloudflare, à revérifier au moment de choisir) :
   - **Disque persistant de Render** : il demande une instance payante. Starter : 7 $ par mois, 0,5 processeur, 512 Mo, sans mise en veille. Le disque coûte 0,25 $ par Go et par mois. Aucun changement de code : il suffit de monter le disque sur `storage/app`. C'est aussi le point 3 de D43, sortir du plan gratuit.
   - **Cloudflare R2** (stockage compatible S3) : gratuit jusqu'à 10 Go, 1 million d'écritures et 10 millions de lectures par mois, sorties gratuites, puis 0,015 $ par Go et par mois. Il faut du code : disque S3 de Laravel et paquet Flysystem, pour les fichiers publics comme pour les fichiers privés (les liens signés fonctionnent avec S3). Il faut aussi un compte Cloudflare, et les clés saisies par Gloria sur Render.
 - La base de production est presque vide : aucune mission publique, aucune formation active.
+- Le mode débogage est actif (constaté le 03/12/2026) : les erreurs de l'API renvoient le fichier, la ligne et la pile d'appels. À passer à `false` (`APP_DEBUG`).
 
 Points pour Gloria (détail dans `plans/done/corrections-refonte.md`, partie G). Les PR des corrections (#56, #58 à #62) et des constats (#63 à #66) sont fusionnées le 30/11/2026. Restent :
-- au premier démarrage de #60 sur Render : vérifier dans les journaux que la file d'attente et le planificateur tournent. Si `QUEUE_CONNECTION=database`, ce qui attendait dans la table `jobs` part d'un coup ;
+- passer `APP_DEBUG` à `false` sur Render : en production, les erreurs renvoient leur détail technique ;
+- #60 est en ligne : vérifier dans les journaux de Render que la file d'attente et le planificateur tournent. Si `QUEUE_CONNECTION=database`, ce qui attendait dans la table `jobs` est parti d'un coup au déploiement ;
 - l'envoi des e-mails par Brevo (#26, fusionnée le 15/11/2026) : vérifier que `MAIL_MAILER=brevo` et la clé Brevo sont saisis sur Render ;
 - coordonnées de contact (D38) ;
 - activation de D43 et choix du stockage des fichiers ;
