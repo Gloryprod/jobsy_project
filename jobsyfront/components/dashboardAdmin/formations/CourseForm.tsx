@@ -17,6 +17,8 @@ interface Course {
   reward_xp: number;
   reward_asset: string;
   is_active: boolean
+  /** Formation de base de savoir-être : la révision de la vitalité y tire ses questions (lots C1 et J3) */
+  formation_de_base?: boolean
 }
 
 interface CourseFormProps {
@@ -116,6 +118,14 @@ export default function CourseForm({ initialData }: CourseFormProps) {
                     <div>
                         <label htmlFor="champ-reward_xp" className={labelClass}>Points</label>
                         <input id="champ-reward_xp" {...register("reward_xp")} type="number" name="reward_xp" className={inputClass} />
+                    </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                    <input id="champ-formation_de_base" {...register("formation_de_base")} type="checkbox" aria-describedby="aide-formation_de_base" className="mt-1 h-4 w-4 accent-[#000080]" />
+                    <div>
+                        <label htmlFor="champ-formation_de_base" className={labelClass}>Formation de base (savoir-être)</label>
+                        <p id="aide-formation_de_base" className="text-sm text-gray-600">La révision de la vitalité tire ses questions de savoir-être des quiz de ces formations.</p>
                     </div>
                 </div>
 
