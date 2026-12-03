@@ -18,10 +18,13 @@ class Course extends Model
         'reward_xp',
         'reward_asset',
         'is_active',
+        // Formation de base de savoir-être (lot C1) : la révision (lot J3) y tire ses questions
+        'formation_de_base',
     ];
 
     protected $casts = [
         'delivered_skills' => 'array',
+        'formation_de_base' => 'boolean',
     ];
 
     public function modules() {

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Candidat;
 use App\Models\MouvementJeton;
 use InvalidArgumentException;
 
@@ -34,6 +35,28 @@ class JetonService
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+    }
+
+    /**
+     * Dépense des jetons (révision, lot J3). Faux si le solde ne suffit pas, et rien n'est débité.
+     * À appeler dans une transaction : le verrou sur le candidat empêche deux dépenses simultanées du même solde.
+     */
+    public function debiter(int $candidatId, int $montant, string $motif, string $reference): bool
+    {
+        Candidat::whereKey($candidatId)->lockForUpdate()->first();
+
+        if ($this->solde($candidatId) < $montant) {
+            return false;
+        }
+
+        MouvementJeton::create([
+            'candidat_id' => $candidatId,
+            'montant' => -$montant,
+            'motif' => $motif,
+            'reference' => $reference,
+        ]);
+
+        return true;
     }
 
     public function solde(int $candidatId): int

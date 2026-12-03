@@ -14,4 +14,22 @@ return [
         // Formation certifiée
         'formation_terminee' => 5,
     ],
+
+    // Révision (lot J3) : remet la vitalité à 100. Une révision ratée se refait une fois sans payer.
+    'revision' => [
+        'cout' => 10,
+        // Tirées des formations de base (savoir-être)
+        'questions_savoir_etre' => 3,
+        // Tirées des formations suivies par le candidat, sinon aussi des formations de base
+        'questions_parcours' => 2,
+        // Bonnes réponses nécessaires (décidé le 04/12/2026 : 3 sur 5)
+        'seuil' => 3,
+    ],
+
+    // Vitalité (décision D3) : 100 jusqu'au 14e jour d'absence, puis −5 par jour, jamais sous 20
+    'vitalite' => [
+        'jours_sans_baisse' => 14,
+        'baisse_par_jour' => 5,
+        'plancher' => 20,
+    ],
 ];

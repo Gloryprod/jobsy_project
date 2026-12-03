@@ -1322,6 +1322,29 @@ Le lot 8 regroupe quatre chantiers de nature différente. Il est découpé comme
 - J3 (révision) attend les formations de base (C1) ;
 - J4 (front) affichera le solde dans le Trésor.
 
+## Lot J3 : vitalité et révision, côté API (plan détaillé du 04/12/2026)
+
+**But** : la vitalité baisse quand le jeune s'absente, et une courte révision payée en jetons la remet à 100 (décision D3). Décisions : D45.
+
+**API** :
+- **Vitalité** : 100 jusqu'au 14e jour d'absence, puis −5 par jour, jamais sous 20, en jours comptés à l'heure du Bénin (`VitaliteService`).
+  - La tâche quotidienne `app:vitalite` (2 h, heure du Bénin) calcule la vitalité due à l'absence au lieu de retrancher 5 à chaque passage : rejouée, elle ne change rien. Elle ne la remonte jamais.
+  - Le chargement du profil ne touche plus à la vitalité ; il garde la série de jours et la dernière activité.
+  - Au déploiement, une migration recalcule chaque vitalité avec la seule nouvelle règle.
+- **Formations de base** : nouveau champ `formation_de_base` sur les formations, coché dans l'administration.
+- **Révision** (`config/jetons.php`) :
+  - 10 jetons, 5 questions : 3 des formations de base, 2 des formations suivies par le candidat (sinon aussi de base) ;
+  - réussie dès 3 bonnes réponses : la vitalité remonte à 100 ;
+  - une première tentative ratée se refait une fois sans payer ;
+  - refusée si la vitalité est déjà à 100 ou si le solde ne suffit pas, sans rien débiter ;
+  - indisponible (503) tant que les formations de base actives ne comptent pas 5 questions : le lot C1 l'ouvre ;
+  - une question est juste si les réponses cochées sont exactement les bonnes, et les bonnes réponses ne sont jamais envoyées.
+- Routes : `GET /api/candidat/revision` (état), `POST /api/candidat/revision` (commencer), `POST /api/candidat/revision/{id}/reponses` (corriger).
+
+**Vérification** : 13 tests (`RevisionVitaliteTest`). Suite complète : 210 tests.
+
+**Pour la suite** : l'écran de la révision et le rappel du Système quand la vitalité baisse viendront avec J4.
+
 ## Décisions prises le 17/10/2026
 
 1. Le concept « deux couches » (réalité claire, fenêtres du Système sombres par-dessus) est la direction.
@@ -1442,6 +1465,7 @@ Repères à confirmer :
   2. Servir l'API sous le domaine du front (réécritures de Next.js ou de Vercel vers Render). Plus aucune requête de vérification, cookies du même site, et un rendu des tableaux de bord côté serveur devient possible ensuite. Demande de revoir la configuration des cookies et de Sanctum.
   3. Sortir l'API du plan gratuit de Render, qui la met en veille : la première visite attend son réveil.
 - D44 (lot J1, 03/12/2026, porteur) : les jetons sont construits avec le barème proposé le 17/10/2026, réuni dans `config/jetons.php` en attendant la validation de Gloria. Les comptes existants reçoivent une seule fois les jetons qu'ils auraient gagnés. Le bonus de bienvenue se déclenche à l'analyse du CV, la première quête de l'Éveil.
+- D45 (lot J3, 04/12/2026, porteur) : la révision est réussie dès 3 bonnes réponses sur 5. Les 2 questions « sur le type de mission visée » viennent des formations suivies par le candidat, car les formations n'ont pas de catégorie qui les relie aux missions ; sans formation suivie, elles viennent aussi des formations de base. L'équipe coche les formations de base dans l'administration. Au déploiement, chaque vitalité est recalculée avec la seule nouvelle règle : les baisses de l'ancienne règle (−15 après 48 heures) s'effacent.
 
 ## Production (examen du 29/11/2026)
 
