@@ -40,6 +40,21 @@ export function decrireOperation(op: Operation): Libelle {
 /** La mission d'une récompense : l'API met son nom dans la description, sinon le type (« Transfer »). */
 export const missionDe = (op: Operation) => (op.type === "transfer" && op.description && op.description.toLowerCase() !== "transfer" ? op.description : null);
 
+/** GET /candidat/jetons (lot J1) : solde et derniers mouvements de jetons */
+export type MouvementJeton = { id: number; montant: number; motif: string; created_at: string };
+export type Jetons = { solde: number; mouvements: MouvementJeton[] };
+
+const MOTIFS_JETONS: Record<string, string> = {
+  bienvenue: "Bienvenue : CV analysé",
+  mission_validee: "Mission validée",
+  formation_terminee: "Formation certifiée",
+  achat: "Achat de jetons",
+  revision: "Révision",
+};
+
+/** Libellé d'un mouvement de jetons (motifs de JetonService). */
+export const decrireMouvementJeton = (motif: string) => MOTIFS_JETONS[motif] ?? "Jetons";
+
 /** Recopiées de WalletController::withdrawalRequest (minimum 100 FCFA, numéro de 8 à 15 chiffres). */
 export const RETRAIT_MINIMUM = 100;
 export const RESEAUX = ["MTN", "MOOV", "CELTIIS"] as const;

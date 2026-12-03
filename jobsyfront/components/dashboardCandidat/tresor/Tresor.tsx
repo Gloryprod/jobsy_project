@@ -7,6 +7,7 @@ import { formaterFcfa } from "@/lib/formats";
 import { BoutonSysteme, FenetreSysteme, LignesValeurs } from "@/components/systeme";
 import { CarteDossier } from "../statut/ElementsDossier";
 import { FenetreRetrait } from "./FenetreRetrait";
+import { Jetons } from "./Jetons";
 import { decrireOperation, missionDe, RETRAIT_MINIMUM, type Coffre } from "./regles";
 
 const lireCoffre = (url: string): Promise<Coffre> => api.get(url).then((reponse) => reponse.data);
@@ -76,6 +77,8 @@ export function Tresor() {
       </header>
 
       {fenetre}
+
+      <Jetons />
 
       {c && (
         <CarteDossier id="historique" titre="Historique">
