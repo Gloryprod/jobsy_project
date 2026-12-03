@@ -56,7 +56,7 @@ class AuthCookieTest extends TestCase
             ->assertStatus(401);
     }
 
-    public function test_le_refresh_par_cookie_renouvelle_les_tokens_et_l_ancien_ne_sert_plus(): void
+    public function test_le_refresh_par_cookie_renouvelle_les_tokens_et_l_ancien_ne_sert_plus_apres_le_delai_de_grace(): void
     {
         $user = User::factory()->create(['role' => 'JEUNE']);
         $refresh = $this->postJson('/api/login', ['email' => $user->email, 'password' => 'password'])
@@ -70,7 +70,13 @@ class AuthCookieTest extends TestCase
         $this->assertNotSame($refresh, $response->getCookie(AuthCookies::REFRESH, false)->getValue());
         $this->assertNull($response->json('data'));
 
-        // Rotation : l'ancien refresh token est révoqué
+        // Rotation : l'ancien refresh token sert encore pendant le délai de grâce (autre onglet, réponse perdue)…
+        $this->withCredentials()->withUnencryptedCookie(AuthCookies::REFRESH, $refresh)
+            ->postJson('/api/refresh', [], self::XHR)
+            ->assertOk();
+
+        // … puis plus du tout
+        $this->travel(AuthCookies::GRACE_SECONDS + 1)->seconds();
         $this->withCredentials()->withUnencryptedCookie(AuthCookies::REFRESH, $refresh)
             ->postJson('/api/refresh', [], self::XHR)
             ->assertStatus(401);

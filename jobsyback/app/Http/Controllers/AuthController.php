@@ -70,9 +70,10 @@ class AuthController extends Controller
             );
         }
 
-        $user->tokens()->delete();
+        // Plusieurs appareils peuvent être connectés : les autres sessions restent ouvertes, seuls les tokens expirés partent
+        $user->tokens()->where('expires_at', '<', now())->delete();
 
-        // Access token (30 min) + refresh token (14 jours)
+        // Access token (30 min) + refresh token (14 jours), pour une nouvelle session
         $tokens = $this->authService->issueTokens($user);
 
         // Les tokens ne sont transmis qu'en cookies httpOnly : jamais dans le corps, jamais lisibles par JavaScript
@@ -88,7 +89,13 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        $request->user()?->tokens()?->delete();
+        // Ferme la session de cet appareil seulement ; un ancien token, d'avant les sessions, ferme tout comme avant
+        $token = $request->user()?->currentAccessToken();
+        if ($token && str_starts_with($token->name, 'session:')) {
+            $request->user()->tokens()->where('name', $token->name)->delete();
+        } else {
+            $request->user()?->tokens()?->delete();
+        }
 
         $response = apiResponse(
             null,
