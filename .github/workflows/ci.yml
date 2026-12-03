@@ -113,13 +113,15 @@ jobs:
 
       - name: Serveur à 4 processus, file d'attente et planificateur
         run: |
-          docker top api -eo args | tee processus.txt
-          grep -q 'queue:work' processus.txt
-          grep -q 'schedule:work' processus.txt
+          # docker top exige la colonne pid : c'est elle qui lui fait reconnaître les processus du conteneur
+          docker top api -eo pid,args > processus.txt || { echo "::error::docker top a échoué"; exit 1; }
+          cat processus.txt
           serveur=$(grep -c -- '-S 0.0.0.0:80' processus.txt || true)
+          file=$(grep -c 'queue:work' processus.txt || true)
+          planificateur=$(grep -c 'schedule:work' processus.txt || true)
           memoire=$(docker stats --no-stream --format '{{.MemUsage}}' api)
-          echo "::notice title=Image de l'API::$serveur processus du serveur PHP ; mémoire du conteneur : $memoire"
-          test "$serveur" -ge 4
+          echo "::notice title=Image de l'API::serveur PHP : $serveur processus ; file d'attente : $file ; planificateur : $planificateur ; mémoire du conteneur : $memoire"
+          test "$serveur" -ge 4 && test "$file" -ge 1 && test "$planificateur" -ge 1
 
       # En cas d'échec, les dernières lignes passent aussi en annotation, lisible sans compte
       - name: Journaux du conteneur
