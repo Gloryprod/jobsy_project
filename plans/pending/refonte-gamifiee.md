@@ -1345,6 +1345,25 @@ Le lot 8 regroupe quatre chantiers de nature différente. Il est découpé comme
 
 **Pour la suite** : l'écran de la révision et le rappel du Système quand la vitalité baisse viendront avec J4.
 
+## Lot J2 : achat de packs de jetons, côté API (plan détaillé du 04/12/2026)
+
+**But** : le candidat achète des jetons par KkiaPay, en Mobile Money. Décision : D46.
+
+**API** :
+- Packs proposés le 17/10/2026, dans `config/jetons.php` : Éclaireur (10 jetons, 200 FCFA), Aventurier (30, 500), Champion (70, 1 000).
+- **Fermé par défaut** : `JETONS_ACHAT_ACTIF=true` l'ouvre. `GET /api/candidat/jetons` dit si l'achat est ouvert et liste les packs.
+- `POST /api/candidat/jetons/achats` crée une intention de paiement pour le widget KkiaPay. Le prix et le nombre de jetons y sont figés.
+- Le circuit KkiaPay existant est réutilisé : le webhook vérifie la transaction auprès de KkiaPay (statut et montant). Les jetons sont alors crédités une seule fois par transaction (`kkiapay:{transaction}`), sans toucher aux wallets des entreprises.
+- `payment_intents` : `entreprise_id` devient facultatif ; `candidat_id`, `pack` et `jetons` s'ajoutent.
+
+**Vérification** : 6 tests (`AchatJetonsTest`), dont le rejeu, un paiement insuffisant ou refusé, et les recharges des entreprises inchangées. Suite complète : 216 tests.
+
+**Avant d'ouvrir l'achat** :
+- conditions générales de vente et règle de remboursement, relues par une personne compétente au Bénin ;
+- prix validés par Gloria ;
+- montant minimum et frais de KkiaPay vérifiés dans le contrat marchand ;
+- l'écran d'achat (lot J4).
+
 ## Décisions prises le 17/10/2026
 
 1. Le concept « deux couches » (réalité claire, fenêtres du Système sombres par-dessus) est la direction.
@@ -1466,6 +1485,7 @@ Repères à confirmer :
   3. Sortir l'API du plan gratuit de Render, qui la met en veille : la première visite attend son réveil.
 - D44 (lot J1, 03/12/2026, porteur) : les jetons sont construits avec le barème proposé le 17/10/2026, réuni dans `config/jetons.php` en attendant la validation de Gloria. Les comptes existants reçoivent une seule fois les jetons qu'ils auraient gagnés. Le bonus de bienvenue se déclenche à l'analyse du CV, la première quête de l'Éveil.
 - D45 (lot J3, 04/12/2026, porteur) : la révision est réussie dès 3 bonnes réponses sur 5. Les 2 questions « sur le type de mission visée » viennent des formations suivies par le candidat, car les formations n'ont pas de catégorie qui les relie aux missions ; sans formation suivie, elles viennent aussi des formations de base. L'équipe coche les formations de base dans l'administration. Au déploiement, chaque vitalité est recalculée avec la seule nouvelle règle : les baisses de l'ancienne règle (−15 après 48 heures) s'effacent.
+- D46 (lot J2, 04/12/2026, porteur) : l'achat de jetons est construit fermé (`JETONS_ACHAT_ACTIF`), avec les prix proposés. Il ne s'ouvre qu'après les conditions de vente et la validation des prix par Gloria.
 
 ## Production (examen du 29/11/2026)
 

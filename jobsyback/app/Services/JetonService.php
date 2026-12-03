@@ -38,6 +38,21 @@ class JetonService
     }
 
     /**
+     * Crédite un pack acheté (lot J2), une seule fois par transaction KkiaPay (référence kkiapay:{transaction}).
+     */
+    public function crediterAchat(int $candidatId, int $jetons, string $reference): void
+    {
+        MouvementJeton::insertOrIgnore([
+            'candidat_id' => $candidatId,
+            'montant' => $jetons,
+            'motif' => 'achat',
+            'reference' => $reference,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    /**
      * Dépense des jetons (révision, lot J3). Faux si le solde ne suffit pas, et rien n'est débité.
      * À appeler dans une transaction : le verrou sur le candidat empêche deux dépenses simultanées du même solde.
      */

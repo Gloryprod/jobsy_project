@@ -10,6 +10,7 @@ use App\Models\Wallet;
 use Illuminate\Http\Request;
 use App\Services\WalletService;
 use App\Services\KkiapayService;
+use App\Services\JetonService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 
@@ -84,6 +85,13 @@ class WebhookController extends Controller
                 'provider_transaction_id' => $transactionId,
                 'paid_at' => now(),
             ]);
+
+            // Achat de jetons (lot J2) : les jetons du pack, figés à la création de l'intention, une seule fois
+            if ($intent->purpose === PaymentIntent::PURPOSE_JETONS) {
+                app(JetonService::class)->crediterAchat($intent->candidat_id, (int) $intent->jetons, "kkiapay:{$transactionId}");
+
+                return null;
+            }
 
             $wallet = Wallet::firstOrCreate(
                 ['entreprise_id' => $intent->entreprise_id],
