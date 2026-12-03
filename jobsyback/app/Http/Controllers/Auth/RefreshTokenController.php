@@ -41,12 +41,17 @@ class RefreshTokenController extends Controller
 
         $user = $refreshToken->tokenable;
 
-        // ❌ Supprimer les anciens access tokens, et le refresh token utilisé (rotation : il ne sert qu'une fois)
-        $user->tokens()->where('type', 'access')->delete();
-        $refreshToken->delete();
+        // Rotation : le refresh token utilisé n'est plus valable que GRACE_SECONDS. Les autres appareils
+        // et les access tokens encore valides ne sont pas touchés (ils expirent d'eux-mêmes en 30 minutes).
+        $finDeGrace = now()->addSeconds(AuthCookies::GRACE_SECONDS);
+        if (! $refreshToken->expires_at || $refreshToken->expires_at->gt($finDeGrace)) {
+            $refreshToken->forceFill(['expires_at' => $finDeGrace])->save();
+        }
+        $user->tokens()->where('expires_at', '<', now())->delete();
 
-        // ✅ Créer un nouveau couple de tokens
-        $tokens = $authService->issueTokens($user);
+        // Nouveau couple de tokens pour la même session ; un ancien token, d'avant les sessions, en ouvre une
+        $session = str_starts_with($refreshToken->name, 'session:') ? $refreshToken->name : null;
+        $tokens = $authService->issueTokens($user, $session);
 
         return apiResponse(
             null,

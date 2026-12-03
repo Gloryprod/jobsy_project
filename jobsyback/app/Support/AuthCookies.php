@@ -22,6 +22,10 @@ class AuthCookies
     public const ACCESS_MINUTES = 30;
     public const REFRESH_MINUTES = 60 * 24 * 14;
 
+    // Délai pendant lequel un refresh token déjà utilisé reste valable : un deuxième onglet, ou une requête rejouée
+    // après une réponse perdue sur le réseau, renouvelle alors la session au lieu de la fermer
+    public const GRACE_SECONDS = 60;
+
     public static function access(string $plainTextToken): Cookie
     {
         return self::make(self::ACCESS, $plainTextToken, self::ACCESS_MINUTES, self::accessPath());

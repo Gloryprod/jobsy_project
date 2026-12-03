@@ -8,6 +8,7 @@ use App\Models\Entreprise;
 use App\Models\Rank;
 use App\Support\AuthCookies;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class AuthServices
 {
@@ -49,18 +50,22 @@ class AuthServices
     }
 
     /**
-     * Émet un couple access / refresh token.
+     * Émet un couple access / refresh token pour une session, c'est-à-dire un appareil : les deux portent le nom
+     * « session:{id} », ce qui permet de renouveler ou de fermer cette session sans toucher aux autres appareils.
+     * Sans session donnée, une nouvelle commence (connexion).
      * « type » n'est pas fillable sur le modèle Sanctum : forceFill obligatoire, sinon le refresh token
      * resterait de type « access » (valeur par défaut de la colonne) et servirait d'accès pendant 14 jours.
      *
      * @return array{access: string, refresh: string} tokens en clair, à poser en cookies httpOnly
      */
-    public function issueTokens(User $user): array
+    public function issueTokens(User $user, ?string $session = null): array
     {
-        $access = $user->createToken('jobsy-access-token', ['*'], now()->addMinutes(AuthCookies::ACCESS_MINUTES));
+        $session ??= 'session:' . Str::uuid();
+
+        $access = $user->createToken($session, ['*'], now()->addMinutes(AuthCookies::ACCESS_MINUTES));
         $access->accessToken->forceFill(['type' => 'access'])->save();
 
-        $refresh = $user->createToken('jobsy-refresh-token', ['*'], now()->addMinutes(AuthCookies::REFRESH_MINUTES));
+        $refresh = $user->createToken($session, ['*'], now()->addMinutes(AuthCookies::REFRESH_MINUTES));
         $refresh->accessToken->forceFill(['type' => 'refresh'])->save();
 
         return ['access' => $access->plainTextToken, 'refresh' => $refresh->plainTextToken];
