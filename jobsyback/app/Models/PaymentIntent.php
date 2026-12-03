@@ -9,11 +9,16 @@ class PaymentIntent extends Model
 {
     public const PURPOSE_WALLET_TOPUP = 'wallet_topup';
     public const PURPOSE_MISSION_FUNDING = 'mission_funding';
+    // Achat d'un pack de jetons par un candidat (lot J2)
+    public const PURPOSE_JETONS = 'jetons_pack';
 
     protected $fillable = [
         'uuid',
         'entreprise_id',
+        'candidat_id',
         'mission_offer_id',
+        'pack',
+        'jetons',
         'purpose',
         'amount',
         'status',
@@ -23,6 +28,7 @@ class PaymentIntent extends Model
 
     protected $casts = [
         'amount' => 'integer',
+        'jetons' => 'integer',
         'paid_at' => 'datetime',
     ];
 
@@ -31,6 +37,11 @@ class PaymentIntent extends Model
         static::creating(function (PaymentIntent $intent) {
             $intent->uuid ??= (string) Str::uuid();
         });
+    }
+
+    public function candidat()
+    {
+        return $this->belongsTo(Candidat::class);
     }
 
     public function entreprise()

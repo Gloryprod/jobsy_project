@@ -26,6 +26,17 @@ return [
         'seuil' => 3,
     ],
 
+    // Achat de packs par KkiaPay (lot J2). Fermé tant que les conditions de vente ne sont pas prêtes et que Gloria
+    // n'a pas validé les prix : JETONS_ACHAT_ACTIF=true l'ouvre. Prix proposés le 17/10/2026.
+    'achat' => [
+        'actif' => (bool) env('JETONS_ACHAT_ACTIF', false),
+        'packs' => [
+            'eclaireur' => ['nom' => 'Éclaireur', 'jetons' => 10, 'prix' => 200],
+            'aventurier' => ['nom' => 'Aventurier', 'jetons' => 30, 'prix' => 500],
+            'champion' => ['nom' => 'Champion', 'jetons' => 70, 'prix' => 1000],
+        ],
+    ],
+
     // Vitalité (décision D3) : 100 jusqu'au 14e jour d'absence, puis −5 par jour, jamais sous 20
     'vitalite' => [
         'jours_sans_baisse' => 14,

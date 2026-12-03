@@ -28,7 +28,17 @@ class JetonController extends Controller
             ->get(['id', 'montant', 'motif', 'created_at']);
 
         return apiResponse(
-            ['solde' => $jetons->solde($candidat->id), 'mouvements' => $mouvements],
+            [
+                'solde' => $jetons->solde($candidat->id),
+                'mouvements' => $mouvements,
+                // Packs à l'achat (lot J2) : affichés seulement quand l'achat est ouvert
+                'achat' => [
+                    'actif' => (bool) config('jetons.achat.actif'),
+                    'packs' => collect(config('jetons.achat.packs'))
+                        ->map(fn (array $pack, string $cle) => ['pack' => $cle] + $pack)
+                        ->values(),
+                ],
+            ],
             'Jetons du candidat',
             'success',
             200
