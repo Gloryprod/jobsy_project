@@ -107,6 +107,21 @@ class SessionsParAppareilTest extends TestCase
         $this->assertSame(2, PersonalAccessToken::count());
     }
 
+    public function test_le_renouvellement_est_limite_par_session_et_non_par_adresse(): void
+    {
+        $premier = $this->connecter(User::factory()->create(['role' => 'JEUNE']));
+        $second = $this->connecter(User::factory()->create(['role' => 'JEUNE']));
+
+        // 30 renouvellements par minute pour une même session (onglets qui rejouent le même cookie)…
+        for ($i = 1; $i <= 30; $i++) {
+            $this->renouveler($premier['refresh'])->assertOk();
+        }
+        $this->renouveler($premier['refresh'])->assertStatus(429);
+
+        // … sans bloquer une autre session venue de la même adresse : l'ancienne limite, 10 par adresse, l'aurait fait
+        $this->renouveler($second['refresh'])->assertOk();
+    }
+
     public function test_un_token_d_avant_les_sessions_ouvre_une_session_au_renouvellement(): void
     {
         $user = User::factory()->create(['role' => 'JEUNE']);

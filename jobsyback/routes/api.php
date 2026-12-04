@@ -47,7 +47,7 @@ use App\Models\User;
 
 Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:inscription');
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login');
-Route::post('/refresh', [RefreshTokenController::class, 'refresh'])->middleware('throttle:10,1,refresh');
+Route::post('/refresh', [RefreshTokenController::class, 'refresh'])->middleware('throttle:refresh');
 Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:oubli');
 Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:reinitialisation');
 Route::post('logout', [AuthController::class, 'logout'])->middleware(['auth:sanctum', 'access.token']);

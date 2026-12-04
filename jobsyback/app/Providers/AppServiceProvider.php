@@ -64,6 +64,13 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('reinitialisation', $parEmail('reinitialisation', 5));
 
         // Appels à l'IA (Groq, facturés) : génération de questions, notation, analyse de CV
+        // Renouvellement de session : compté par refresh token (les onglets d'un même appareil le partagent),
+        // plus un plafond large par adresse, pour les adresses partagées des réseaux mobiles (CGNAT)
+        RateLimiter::for('refresh', fn (Request $request) => [
+            Limit::perMinute(30)->by('refresh-jeton:' . sha1((string) ($request->cookie(\App\Support\AuthCookies::REFRESH) ?: $request->bearerToken()))),
+            Limit::perMinute(120)->by('refresh-ip:' . $request->ip()),
+        ]);
+
         RateLimiter::for('ai', fn (Request $request) => Limit::perMinute(10)->by('ai:' . ($request->user()?->id ?: $request->ip())));
 
         // Téléversements de fichiers (espace disque)
