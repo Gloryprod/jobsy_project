@@ -15,12 +15,22 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
 
-        // En production, Render place un proxy devant l'API. Sans lui faire confiance, toutes les requêtes
-        // semblent venir de la même adresse (limites par IP partagées) et arriver en http (liens signés en http).
-        // « * » ne fait confiance qu'au proxy qui appelle directement l'API. X-Forwarded-Host est ignoré :
-        // le domaine des liens générés vient toujours de l'en-tête Host.
+        // En production, une requête traverse deux relais avant l'API : Cloudflare, puis le proxy de Render.
+        // On fait confiance au proxy qui appelle l'API (REMOTE_ADDR), aux réseaux privés et aux adresses publiées par
+        // Cloudflare : l'adresse du visiteur est la première qui n'en fait pas partie, en partant de la fin de
+        // X-Forwarded-For (une adresse ajoutée par le visiteur, plus à gauche, ne compte pas). Avec le seul proxy de
+        // Render, l'API voyait l'adresse du relais Cloudflare : les limites par IP étaient partagées entre visiteurs
+        // (constaté le 04/12/2026). X-Forwarded-Host est ignoré : le domaine des liens vient toujours de l'en-tête Host.
+        // shortcut: adresses de Cloudflare recopiées le 04/12/2026 de https://www.cloudflare.com/ips, à rafraîchir s'il en publie d'autres.
         $middleware->trustProxies(
-            at: '*',
+            at: [
+                'REMOTE_ADDR', 'PRIVATE_SUBNETS',
+                '173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18',
+                '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17',
+                '162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22',
+                '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32',
+                '2a06:98c0::/29', '2c0f:f248::/32',
+            ],
             headers: \Illuminate\Http\Request::HEADER_X_FORWARDED_FOR
                 | \Illuminate\Http\Request::HEADER_X_FORWARDED_PORT
                 | \Illuminate\Http\Request::HEADER_X_FORWARDED_PROTO,
