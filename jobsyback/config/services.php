@@ -64,4 +64,9 @@ return [
         'path' => env('PDFTOTEXT_PATH'),
     ],
 
+    // D43 : secret que Vercel ajoute aux requêtes qu'il relaie (même valeur sur Vercel et sur Render). Vide : sans effet.
+    'relais_vercel' => [
+        'secret' => env('RELAIS_SECRET'),
+    ],
+
 ];
