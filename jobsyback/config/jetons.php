@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Barème des jetons (lot J1). Proposition du 17/10/2026, à valider par Gloria :
+ * Barème des jetons (lot J1). Proposé le 17/10/2026, validé par le porteur le 06/12/2026 (D47) :
  * voir plans/pending/refonte-gamifiee.md, « Barème des jetons proposé ».
  * Chaque gain n'est crédité qu'une fois (App\Services\JetonService). 0 désactive un gain.
  */
@@ -26,8 +26,8 @@ return [
         'seuil' => 3,
     ],
 
-    // Achat de packs par KkiaPay (lot J2). Fermé tant que les conditions de vente ne sont pas prêtes et que Gloria
-    // n'a pas validé les prix : JETONS_ACHAT_ACTIF=true l'ouvre. Prix proposés le 17/10/2026.
+    // Achat de packs par KkiaPay (lot J2). Prix validés par le porteur le 06/12/2026 (D47). Fermé tant que les
+    // conditions de vente ne sont pas relues et publiées : JETONS_ACHAT_ACTIF=true l'ouvre.
     'achat' => [
         'actif' => (bool) env('JETONS_ACHAT_ACTIF', false),
         'packs' => [

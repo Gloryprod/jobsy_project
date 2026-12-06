@@ -201,7 +201,7 @@ class ExamFlowTest extends TestCase
     public function test_le_quiz_ne_revele_les_reponses_qu_apres_reussite(): void
     {
         $this->enroll(progress: 0, status: 'learning');
-        $question = QuizQuestion::firstOrFail();
+        $question = QuizQuestion::where('module_id', $this->module->id)->firstOrFail();
         $url = "/api/candidat/modules/{$this->module->id}/submit-quiz";
 
         $failed = $this->withHeaders($this->headers)
@@ -218,7 +218,7 @@ class ExamFlowTest extends TestCase
 
     public function test_le_quiz_d_une_formation_non_suivie_est_refuse(): void
     {
-        $question = QuizQuestion::firstOrFail();
+        $question = QuizQuestion::where('module_id', $this->module->id)->firstOrFail();
 
         $this->withHeaders($this->headers)
             ->postJson("/api/candidat/modules/{$this->module->id}/submit-quiz", ['course_id' => $this->course->id, 'answers' => [$question->id => ['HTML']]])
@@ -232,12 +232,13 @@ class ExamFlowTest extends TestCase
         $lecture = Lesson::create(['module_id' => $sansQuiz->id, 'title' => 'Lecture', 'type' => 'text', 'content' => 'x']);
         $enrollment = $this->enroll(progress: 0, status: 'learning');
 
-        foreach (Lesson::all() as $lesson) {
+        // Les leçons de cette formation seulement : la base contient aussi les formations de base (lot C1)
+        foreach (Lesson::whereIn('module_id', [$this->module->id, $sansQuiz->id])->get() as $lesson) {
             $this->withHeaders($this->headers)
                 ->postJson('/api/candidat/formations/lessons/complete', ['lesson_id' => $lesson->id, 'course_id' => $this->course->id])
                 ->assertOk();
         }
-        $question = QuizQuestion::firstOrFail();
+        $question = QuizQuestion::where('module_id', $this->module->id)->firstOrFail();
         $this->withHeaders($this->headers)
             ->postJson("/api/candidat/modules/{$this->module->id}/submit-quiz", ['course_id' => $this->course->id, 'answers' => [$question->id => ['HTML']]])
             ->assertOk();
