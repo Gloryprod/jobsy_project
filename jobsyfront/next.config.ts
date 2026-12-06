@@ -1,8 +1,10 @@
 import type { NextConfig } from 'next'
 
 // D43, facultatif : l'API servie sous le domaine du front. Avec API_ORIGIN (racine du back) et NEXT_PUBLIC_API_URL=/ ,
-// le navigateur appelle /api et /storage sur le domaine du front et Next.js les relaie au back : plus de requête de
+// le navigateur appelle /api et /storage sur le domaine du front, qui les relaie au back : plus de requête de
 // vérification CORS, et des cookies de session propres au site. Sans API_ORIGIN, rien ne change.
+// Sur Vercel, c'est vercel.json qui relaie, en ajoutant l'en-tête secret RELAIS_SECRET (adresse réelle du visiteur) :
+// ses routes passent avant celles-ci. Ces réécritures servent hors de Vercel (essais en local).
 const apiOrigin = process.env.API_ORIGIN?.replace(/\/+$/, '')
 
 // Les fichiers (logos, photos...) sont servis par l'API Laravel sous /storage : on autorise son domaine

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "${API_ORIGIN}/api/$1",
+      "env": ["API_ORIGIN"],
+      "transforms": [
+        {
+          "type": "request.headers",
+          "op": "set",
+          "target": { "key": "x-jobsy-relais" },
+          "args": "$RELAIS_SECRET",
+          "env": ["RELAIS_SECRET"]
+        }
+      ]
+    },
+    {
+      "src": "/storage/(.*)",
+      "dest": "${API_ORIGIN}/storage/$1",
+      "env": ["API_ORIGIN"]
+    }
+  ]
+}
