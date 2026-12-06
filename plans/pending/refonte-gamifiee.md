@@ -1423,7 +1423,7 @@ Repères à confirmer :
 
 ## Zones floues (à préciser au moment du lot concerné)
 
-- **Validation du barème des jetons** (lots J1 et J2) : la proposition ci-dessus est à valider par Gloria. Le lot J1 l'utilise en attendant (D44).
+- **Validation du barème des jetons** (lots J1 et J2) : la proposition ci-dessus est à valider par Gloria. Le lot J1 l'utilise en attendant (D44). **Validée par le porteur le 06/12/2026, prix des packs compris (D47).**
 - **Prix des formations de base** (lot C1) : c'est la principale source de revenu prévue. Ces prix sont à fixer à part.
 - **Conditions de vente des jetons** (lot J2) : il faut des conditions générales de vente et une règle de remboursement avant de vendre quoi que ce soit. C'est à faire relire par une personne compétente au Bénin.
 - **Contenu des formations de base** (lot C1) : il est écrit par l'équipe. Le lot J3 ne peut pas sortir sans au moins une formation de base et ses questions.
@@ -1486,6 +1486,10 @@ Repères à confirmer :
 - D44 (lot J1, 03/12/2026, porteur) : les jetons sont construits avec le barème proposé le 17/10/2026, réuni dans `config/jetons.php` en attendant la validation de Gloria. Les comptes existants reçoivent une seule fois les jetons qu'ils auraient gagnés. Le bonus de bienvenue se déclenche à l'analyse du CV, la première quête de l'Éveil.
 - D45 (lot J3, 04/12/2026, porteur) : la révision est réussie dès 3 bonnes réponses sur 5. Les 2 questions « sur le type de mission visée » viennent des formations suivies par le candidat, car les formations n'ont pas de catégorie qui les relie aux missions ; sans formation suivie, elles viennent aussi des formations de base. L'équipe coche les formations de base dans l'administration. Au déploiement, chaque vitalité est recalculée avec la seule nouvelle règle : les baisses de l'ancienne règle (−15 après 48 heures) s'effacent.
 - D46 (lot J2, 04/12/2026, porteur) : l'achat de jetons est construit fermé (`JETONS_ACHAT_ACTIF`), avec les prix proposés. Il ne s'ouvre qu'après les conditions de vente et la validation des prix par Gloria.
+- D47 (06/12/2026, porteur) : le barème des jetons et les prix des packs (10 jetons pour 200 FCFA, 30 pour 500, 70 pour 1 000) sont validés.
+- D48 (lot C1, 06/12/2026, porteur) : les formations de base sont proposées et écrites par Claude, puis créées par une migration, **inactives**. L'équipe les relit et les corrige dans l'administration, puis les active : la révision (lot J3) s'ouvre alors.
+- D49 (lot J2, 06/12/2026, porteur) : remboursement, sur demande, des jetons achetés et non utilisés, dans les 15 jours ouvrables suivant l'achat (droit de rétractation du Code du numérique, article 348, délai à vérifier). Une erreur technique est toujours corrigée. Les mentions du vendeur restent à compléter. Brouillon : `plans/pending/conditions-de-vente-jetons.md`, à faire relire par un juriste avant toute publication.
+- D50 (D43, 06/12/2026, porteur) : l'activation passe par `jobsyfront/vercel.json`, dont les routes ajoutent un en-tête secret (`RELAIS_SECRET`, réglé sur Vercel et sur Render, jamais dans le dépôt). L'API retrouve ainsi l'adresse réelle du visiteur. La PR du front ne se fusionne qu'après un essai réussi sur son aperçu.
 
 ## Production (examen du 29/11/2026)
 
@@ -1497,14 +1501,18 @@ Constaté en lecture seule et dans le code :
   - **Disque persistant de Render** : il demande une instance payante. Starter : 7 $ par mois, 0,5 processeur, 512 Mo, sans mise en veille. Le disque coûte 0,25 $ par Go et par mois. Aucun changement de code : il suffit de monter le disque sur `storage/app`. C'est aussi le point 3 de D43, sortir du plan gratuit.
   - **Cloudflare R2** (stockage compatible S3) : gratuit jusqu'à 10 Go, 1 million d'écritures et 10 millions de lectures par mois, sorties gratuites, puis 0,015 $ par Go et par mois. Il faut du code : disque S3 de Laravel et paquet Flysystem, pour les fichiers publics comme pour les fichiers privés (les liens signés fonctionnent avec S3). Il faut aussi un compte Cloudflare, et les clés saisies par Gloria sur Render.
 - La base de production est presque vide : aucune mission publique, aucune formation active.
-- Le mode débogage est actif (constaté le 03/12/2026) : les erreurs de l'API renvoient le fichier, la ligne et la pile d'appels. À passer à `false` (`APP_DEBUG`).
+- Le mode débogage était actif (constaté le 03/12/2026) ; Gloria l'a coupé, vérifié le 06/12/2026.
+- **Adresse des visiteurs** (constaté le 04/12/2026) : derrière Cloudflare puis Render, l'API comptait les limites par relais Cloudflare, donc entre visiteurs. Corrigé par #78 ; vérifié en production le 06/12/2026 (le compteur par adresse ne compte plus que le trafic d'un visiteur).
+- **Connexion impossible** (constaté le 06/12/2026 dans Chrome, sur le site en production) : les cookies de session sont posés en `SameSite=Strict`. Le front et l'API étant sur deux sites, le navigateur ne les garde pas : tout renvoie 401, puis à la connexion. Correction : `AUTH_COOKIE_SAMESITE=none` sur Render, à garder tant que D43 n'est pas en place.
 
 Points pour Gloria (détail dans `plans/done/corrections-refonte.md`, partie G). Les PR des corrections (#56, #58 à #62) et des constats (#63 à #66) sont fusionnées le 30/11/2026. Restent :
-- passer `APP_DEBUG` à `false` sur Render : en production, les erreurs renvoient leur détail technique ;
+- **urgent** : `AUTH_COOKIE_SAMESITE=none` sur Render (sinon personne ne reste connecté), et `SESSION_DOMAIN` vide ;
 - #60 est en ligne : vérifier dans les journaux de Render que la file d'attente et le planificateur tournent. Si `QUEUE_CONNECTION=database`, ce qui attendait dans la table `jobs` est parti d'un coup au déploiement ;
 - l'envoi des e-mails par Brevo (#26, fusionnée le 15/11/2026) : vérifier que `MAIL_MAILER=brevo` et la clé Brevo sont saisis sur Render ;
 - coordonnées de contact (D38) ;
-- activation de D43 et choix du stockage des fichiers ;
+- activation de D43 (mode d'emploi dans la PR du front `feat/front-d43-vercel`) et choix du stockage des fichiers ;
+- formations de base : relire, corriger si besoin et activer les trois formations créées par la migration du lot C1 ;
+- conditions de vente : compléter les mentions du vendeur et faire relire `plans/pending/conditions-de-vente-jetons.md` par un juriste ;
 - PR Dependabot #1 et #2 : dépassées (`main` a déjà des versions plus récentes de `next` et de `phpunit`), à fermer sans les fusionner.
 
 ## Avancement
@@ -1560,6 +1568,15 @@ Points pour Gloria (détail dans `plans/done/corrections-refonte.md`, partie G).
 | Fichiers privés (API) | Fusionné le 30/11/2026 | #56 | CV, diplômes, certificats et livrables sur le disque privé, liens signés de 30 minutes, migration des fichiers existants lancée au démarrage. `main` fusionnée dans la branche le 29/11/2026 (conflit d'imports résolu). Suite : 170 tests |
 | Corrections du 29/11/2026 | Fusionnées le 30/11/2026 | #58 à #62 | Voir `plans/done/corrections-refonte.md` : dépendances de sécurité (l'audit de la CI repasse), proxys de confiance, file d'attente et planificateur dans le `Dockerfile`, Next.js 16.4.6, plans |
 | Constats des lots 2b, 2c et 8d | Fusionnés le 30/11/2026 | #63 à #66 | Tutoiement de l'épreuve d'entrée ; arrivée pas avant le jour du rendez-vous ; invitations expirées au bout de 7 jours ; « Voir » et « Relancer » dans le suivi des offres. Sur `main` après fusion : 188 tests de l'API, 20 vérificateurs et 581 contrôles, aucun échec. |
+| CI : image Docker de l'API | Fusionnée du 02 au 04/12/2026 | #68, #69, #74 | Construit l'image, la démarre sans `.env` avec PostgreSQL et 512 Mo, vérifie les migrations, une route qui lit la base, le serveur (5 processus), la file d'attente et le planificateur. Mémoire relevée : 127 Mo |
+| Sessions et déconnexions | Fusionnées le 03/12/2026 | #70, #71 | Une session par appareil, renouvellement tolérant (60 s), front : une panne passagère ne déconnecte plus. Vérificateur des sessions : 9 contrôles |
+| J1 : jetons | Fusionné le 03/12/2026 (back seul) | #73 | Journal, gains de l'activité, rattrapage. 9 tests |
+| J3 : vitalité et révision | Fusionné le 04/12/2026 (back seul) | #75 | 13 tests |
+| J2 : achat de packs | Fusionné le 04/12/2026, fermé (back seul) | #76 | 6 tests. S'ouvre après les conditions de vente |
+| J4 (partie 1) : jetons dans le Trésor | Fusionné le 04/12/2026 | #77 | Carte des jetons, case « formation de base » de l'admin. Vérificateur des jetons : 15 contrôles |
+| Adresse réelle derrière Cloudflare | Fusionné le 04/12/2026 (back seul) | #78 | Vérifié en production le 06/12/2026 |
+| D43 : activation | Branches envoyées le 06/12/2026, PR à ouvrir | — | API : en-tête secret (`feat/api-relais-vercel`, 4 tests). Front : `vercel.json` (`feat/front-d43-vercel`), à essayer sur l'aperçu avant fusion |
+| C1 : formations de base | Branche prête le 06/12/2026, PR à ouvrir | — | 3 formations, 9 leçons, 69 questions, créées inactives. Suite : 229 tests. Régression avec cette branche : 22 vérificateurs, 605 contrôles, aucun échec |
 
 Constats pour Gloria (lot 8d) :
 - Dans le suivi des offres d'une mission (administration, Entreprises, puis les missions d'une entreprise), les boutons « Voir » et « Relancer manuellement » n'ont aucune action. Ils sont gardés et nommés, en attendant de savoir ce qu'ils doivent faire. **Décidé le 30/11/2026** : « Voir » ouvre l'offre, « Relancer » renvoie le rappel par e-mail (#66, fusionnée le 30/11/2026).
