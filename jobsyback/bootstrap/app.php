@@ -22,6 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Render, l'API voyait l'adresse du relais Cloudflare : les limites par IP étaient partagées entre visiteurs
         // (constaté le 04/12/2026). X-Forwarded-Host est ignoré : le domaine des liens vient toujours de l'en-tête Host.
         // shortcut: adresses de Cloudflare recopiées le 04/12/2026 de https://www.cloudflare.com/ips, à rafraîchir s'il en publie d'autres.
+        // D43 : derrière Vercel, l'adresse du visiteur vient de x-real-ip quand l'en-tête secret correspond
+        $middleware->prepend(\App\Http\Middleware\RelaisVercel::class);
+
         $middleware->trustProxies(
             at: [
                 'REMOTE_ADDR', 'PRIVATE_SUBNETS',
