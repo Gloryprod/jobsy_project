@@ -71,7 +71,7 @@ export function QGCandidat() {
       <h1 className="sr-only">Tableau de bord</h1>
       <Reevaluation />
       {typeof profil.data.vitality === "number" && profil.data.vitality < 100 && (
-        <div className="max-w-2xl">
+        <div className="max-w-3xl">
           <MessageSysteme
             etiquette="Vitalité"
             ton="alerte"

@@ -94,7 +94,7 @@ export function Revision() {
   if (etat.isLoading) {
     return (
       <div className="p-2 sm:p-4">
-        <div className="h-64 max-w-2xl animate-pulse rounded-[4px] bg-systeme-panneau motion-reduce:animate-none" aria-busy="true" aria-label="Chargement de la révision" />
+        <div className="h-64 max-w-3xl animate-pulse rounded-[4px] bg-systeme-panneau motion-reduce:animate-none" aria-busy="true" aria-label="Chargement de la révision" />
       </div>
     );
   }
@@ -102,7 +102,7 @@ export function Revision() {
   if (etat.error || !etat.data) {
     return (
       <div className="p-2 sm:p-4">
-        <FenetreSysteme etiquette="Révision" ton="alerte" balayage={false} className="max-w-2xl">
+        <FenetreSysteme etiquette="Révision" ton="alerte" balayage={false} className="max-w-3xl">
           <h1 className={CLASSES_TITRE}>La révision n&apos;a pas pu se charger</h1>
           <p className="text-systeme-attenue">Vérifie ta connexion internet, puis réessaie.</p>
           <BoutonSysteme onClick={() => etat.mutate()} className="justify-self-start">
@@ -118,7 +118,7 @@ export function Revision() {
 
   if (resultat) {
     contenu = (
-      <FenetreSysteme etiquette="Révision" ton={resultat.reussie ? "recompense" : "alerte"} className="max-w-2xl">
+      <FenetreSysteme etiquette="Révision" ton={resultat.reussie ? "recompense" : "alerte"} className="max-w-3xl">
         <h1 ref={titreRef} tabIndex={-1} className={CLASSES_TITRE}>
           {resultat.reussie ? "Révision réussie" : "Révision ratée"}
         </h1>
@@ -134,7 +134,7 @@ export function Revision() {
         {!resultat.reussie && (
           <p className="text-systeme-attenue">
             {resultat.reprise_gratuite
-              ? "Tu peux la refaire une fois sans payer, avec de nouvelles questions."
+              ? "Tu peux la refaire une fois sans payer."
               : `Une nouvelle révision coûte ${infos.cout} jetons.`}
           </p>
         )}
@@ -154,7 +154,7 @@ export function Revision() {
   } else if (enCours) {
     const toutesRepondues = enCours.questions.every((q) => (reponses[q.id] ?? []).length > 0);
     contenu = (
-      <FenetreSysteme etiquette="Révision" className="max-w-2xl">
+      <FenetreSysteme etiquette="Révision" className="max-w-3xl">
         <h1 ref={titreRef} tabIndex={-1} className={CLASSES_TITRE}>
           Révision : {enCours.questions.length} questions
         </h1>
@@ -164,30 +164,33 @@ export function Revision() {
         </p>
         <form onSubmit={envoyer} className="grid gap-5">
           {enCours.questions.map((question, index) => (
-            <fieldset key={question.id} className="grid gap-2 rounded-[3px] border border-systeme-lueur/30 p-4">
-              <legend className="px-1 font-bold text-systeme-texte">
+            <fieldset key={question.id} className="rounded-[3px] border border-systeme-lueur/30 p-4">
+              {/* Légende flottante : elle reste dans le cadre au lieu de chevaucher sa bordure */}
+              <legend className="float-left mb-2 w-full font-bold text-systeme-texte">
                 <span className="font-systeme text-systeme-lueur">{index + 1}. </span>
                 {question.question}
               </legend>
-              {question.plusieurs_reponses && <p className="text-sm text-systeme-attenue">Plusieurs réponses possibles.</p>}
-              {question.options.map((option, n) => {
-                const id = `revision-${question.id}-${n}`;
-                return (
-                  <label key={id} htmlFor={id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-[3px] px-2 py-1.5 text-systeme-texte hover:bg-systeme-lueur/10">
-                    <input
-                      id={id}
-                      type={question.plusieurs_reponses ? "checkbox" : "radio"}
-                      name={`revision-${question.id}`}
-                      value={option}
-                      checked={(reponses[question.id] ?? []).includes(option)}
-                      onChange={(evt) => cocher(question, option, evt.target.checked)}
-                      disabled={envoi}
-                      className="size-4 shrink-0 accent-[var(--color-systeme-lueur)]"
-                    />
-                    <span>{option}</span>
-                  </label>
-                );
-              })}
+              <div className="clear-both grid gap-1">
+                {question.plusieurs_reponses && <p className="text-sm text-systeme-attenue">Plusieurs réponses possibles.</p>}
+                {question.options.map((option, n) => {
+                  const id = `revision-${question.id}-${n}`;
+                  return (
+                    <label key={id} htmlFor={id} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-[3px] px-2 py-1.5 text-systeme-texte hover:bg-systeme-lueur/10">
+                      <input
+                        id={id}
+                        type={question.plusieurs_reponses ? "checkbox" : "radio"}
+                        name={`revision-${question.id}`}
+                        value={option}
+                        checked={(reponses[question.id] ?? []).includes(option)}
+                        onChange={(evt) => cocher(question, option, evt.target.checked)}
+                        disabled={envoi}
+                        className="size-4 shrink-0 accent-[var(--color-systeme-lueur)]"
+                      />
+                      <span>{option}</span>
+                    </label>
+                  );
+                })}
+              </div>
             </fieldset>
           ))}
           <Alerte message={erreur} />
@@ -202,7 +205,7 @@ export function Revision() {
     );
   } else if (!infos.disponible) {
     contenu = (
-      <FenetreSysteme etiquette="Révision" className="max-w-2xl">
+      <FenetreSysteme etiquette="Révision" className="max-w-3xl">
         <h1 ref={titreRef} tabIndex={-1} className={CLASSES_TITRE}>
           La révision arrive bientôt
         </h1>
@@ -217,7 +220,7 @@ export function Revision() {
     );
   } else if (infos.vitalite >= 100) {
     contenu = (
-      <FenetreSysteme etiquette="Révision" ton="recompense" className="max-w-2xl">
+      <FenetreSysteme etiquette="Révision" ton="recompense" className="max-w-3xl">
         <h1 ref={titreRef} tabIndex={-1} className={CLASSES_TITRE}>
           Ta vitalité est au maximum
         </h1>
@@ -232,7 +235,7 @@ export function Revision() {
   } else {
     const manque = infos.reprise_gratuite ? 0 : Math.max(0, infos.cout - infos.solde);
     contenu = (
-      <FenetreSysteme etiquette="Révision" ton="alerte" className="max-w-2xl">
+      <FenetreSysteme etiquette="Révision" ton="alerte" className="max-w-3xl">
         <h1 ref={titreRef} tabIndex={-1} className={CLASSES_TITRE}>
           Restaure ta vitalité
         </h1>
