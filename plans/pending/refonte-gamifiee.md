@@ -1575,8 +1575,9 @@ Points pour Gloria (détail dans `plans/done/corrections-refonte.md`, partie G).
 | J2 : achat de packs | Fusionné le 04/12/2026, fermé (back seul) | #76 | 6 tests. S'ouvre après les conditions de vente |
 | J4 (partie 1) : jetons dans le Trésor | Fusionné le 04/12/2026 | #77 | Carte des jetons, case « formation de base » de l'admin. Vérificateur des jetons : 15 contrôles |
 | Adresse réelle derrière Cloudflare | Fusionné le 04/12/2026 (back seul) | #78 | Vérifié en production le 06/12/2026 |
-| D43 : activation | Branches envoyées le 06/12/2026, PR à ouvrir | — | API : en-tête secret (`feat/api-relais-vercel`, 4 tests). Front : `vercel.json` (`feat/front-d43-vercel`), à essayer sur l'aperçu avant fusion |
-| C1 : formations de base | Branche prête le 06/12/2026, PR à ouvrir | — | 3 formations, 9 leçons, 69 questions, créées inactives. Suite : 229 tests. Régression avec cette branche : 22 vérificateurs, 605 contrôles, aucun échec |
+| D43 : activation | Fusionné le 06/12/2026, **inactif** tant que les variables ne sont pas réglées | #79, #80 | API : en-tête secret (4 tests). Front : `vercel.json`. Constaté le 07/12/2026 : en production, `/api` sur le domaine du front renvoie 404 (pas de relais) et le front appelle toujours Render directement, donc la connexion n'est pas touchée. Pour l'activer : variables `API_ORIGIN`, `RELAIS_SECRET` et `NEXT_PUBLIC_API_URL=/` sur Vercel, `RELAIS_SECRET` sur Render (mode d'emploi de la #80), essai sur un aperçu, puis en production |
+| C1 : formations de base | Fusionné le 06/12/2026, formations **inactives** | #81 | 3 formations, 9 leçons, 69 questions. Suite : 229 tests. La révision s'ouvre quand l'équipe les active dans l'administration |
+| J4 (partie 2) : écran de révision | Branche `feat/front-revision`, PR à ouvrir | — | Page `/dashboard/candidats/revision`, rappel « Ta vitalité baisse » au QG. Vérificateur de la révision : 35 contrôles. L'écran d'achat attend les conditions de vente |
 
 Constats pour Gloria (lot 8d) :
 - Dans le suivi des offres d'une mission (administration, Entreprises, puis les missions d'une entreprise), les boutons « Voir » et « Relancer manuellement » n'ont aucune action. Ils sont gardés et nommés, en attendant de savoir ce qu'ils doivent faire. **Décidé le 30/11/2026** : « Voir » ouvre l'offre, « Relancer » renvoie le rappel par e-mail (#66, fusionnée le 30/11/2026).
