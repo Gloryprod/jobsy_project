@@ -3,7 +3,7 @@
 import useSWR from "swr";
 import api from "@/lib/api";
 import { useUser } from "@/context/UserProvider";
-import { BoutonSysteme, FenetreSysteme, useMaintenant } from "@/components/systeme";
+import { BoutonSysteme, FenetreSysteme, LienSysteme, MessageSysteme, useMaintenant } from "@/components/systeme";
 import { FenetreStatut } from "./FenetreStatut";
 import { Reevaluation } from "./Reevaluation";
 import { QuetesDuJour } from "./QuetesDuJour";
@@ -70,6 +70,25 @@ export function QGCandidat() {
     <div className="grid gap-6 p-2 font-lisible sm:p-4">
       <h1 className="sr-only">Tableau de bord</h1>
       <Reevaluation />
+      {typeof profil.data.vitality === "number" && profil.data.vitality < 100 && (
+        <div className="max-w-3xl">
+          <MessageSysteme
+            etiquette="Vitalité"
+            ton="alerte"
+            titre="Ta vitalité baisse"
+            niveauTitre={2}
+            actions={
+              <LienSysteme href="/dashboard/candidats/revision" variante="contour">
+                Faire la révision
+              </LienSysteme>
+            }
+          >
+            <p>
+              Ta vitalité est à {profil.data.vitality}. Une courte révision la remet à 100. Elle ne bloque aucune de tes candidatures.
+            </p>
+          </MessageSysteme>
+        </div>
+      )}
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <FenetreStatut

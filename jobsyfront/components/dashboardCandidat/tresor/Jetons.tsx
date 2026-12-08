@@ -10,7 +10,7 @@ const lireJetons = (url: string): Promise<DonneesJetons> => api.get(url).then((r
 /**
  * Les jetons du candidat (lot J4, première partie) : solde et journal, d'après GET /candidat/jetons (lot J1).
  * Sans réponse de l'API (route pas encore en ligne, réseau), la carte ne s'affiche pas : le reste du Trésor suffit.
- * L'achat (J2) et la révision (J3) auront leur écran plus tard.
+ * La révision a son écran (/dashboard/candidats/revision) ; l'achat (J2) attend les conditions de vente.
  */
 export function Jetons() {
   const { data } = useSWR<DonneesJetons>("/candidat/jetons", lireJetons, { shouldRetryOnError: false });
@@ -22,8 +22,8 @@ export function Jetons() {
         Tu as <strong className="font-systeme tabular-nums">{data.solde}</strong> jeton{data.solde > 1 ? "s" : ""}.
       </p>
       <p className="text-sm text-slate-700">
-        Tu gagnes des jetons par ton activité : l&apos;analyse de ton CV, chaque mission validée, chaque formation certifiée. Bientôt, ils
-        serviront à restaurer ta vitalité par une courte révision.
+        Tu gagnes des jetons par ton activité : l&apos;analyse de ton CV, chaque mission validée, chaque formation certifiée. Ils
+        servent à restaurer ta vitalité par une courte révision.
       </p>
       {data.mouvements.length === 0 ? (
         <p className="text-slate-600">Aucun jeton pour l&apos;instant. Les premiers arrivent avec l&apos;analyse de ton CV.</p>
