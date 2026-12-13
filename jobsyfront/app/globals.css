@@ -61,12 +61,23 @@
   --color-rang-d: #CA8A04;
   --color-rang-e: #6B7280;
 
+  /* Mouvement (plans/pending/animations.md) : arrivée franche, sans rebond. Classe ease-systeme */
+  --ease-systeme: cubic-bezier(0.16, 1, 0.3, 1);
+
   --animate-systeme-balayage: systeme-balayage 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s 1 both;
 
   @keyframes systeme-balayage {
     from { transform: translateY(-100%); }
     to { transform: translateY(100%); }
   }
+}
+
+/* Durées du mouvement, par exemple duration-(--duree-etat). Une sortie dure environ deux fois moins que son arrivée */
+:root {
+  --duree-reflexe: 120ms; /* appui, case cochée */
+  --duree-etat: 200ms; /* onglet, filtre, survol */
+  --duree-fenetre: 320ms; /* fenêtre, menu, page */
+  --duree-scene: 800ms; /* grand moment, une seule fois */
 }
 
 @theme inline {

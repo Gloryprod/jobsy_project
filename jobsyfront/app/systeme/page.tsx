@@ -10,6 +10,7 @@ import {
 } from "@/components/systeme";
 import { RANGS_PAR_DEFAUT, formaterXp, progressionVersRangSuivant } from "@/lib/progression";
 import { ExempleInvitation } from "./ExempleInvitation";
+import { ExempleMouvement } from "./ExempleMouvement";
 
 export const metadata: Metadata = {
   title: "Kit du Système | Jobsy",
@@ -162,6 +163,13 @@ export default function KitSystemePage() {
               </div>
             </FenetreSysteme>
           </div>
+        </Section>
+
+        <Section
+          titre="Mouvement et son"
+          description="Les quatre durées du mouvement (plans/pending/animations.md) et les sons du Système, coupés par défaut. Avec « réduire les animations », les barres se remplissent sans transition."
+        >
+          <ExempleMouvement />
         </Section>
       </div>
     </main>
