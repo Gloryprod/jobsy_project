@@ -1580,7 +1580,7 @@ Points pour Gloria (détail dans `plans/done/corrections-refonte.md`, partie G).
 | C1 : formations de base | Fusionné le 06/12/2026, formations **inactives** | #81 | 3 formations, 9 leçons, 69 questions. Suite : 229 tests. La révision s'ouvre quand l'équipe les active dans l'administration |
 | Dépendances du front | Fusionné le 08/12/2026 | #83 | `npm audit fix` (DOMPurify 3.5.1) et `serialize-javascript` forcé en 7.1.5. De 15 failles à 1 faible (Quill, sans version corrigée). Régression : 605 contrôles |
 | J4 (partie 2) : écran de révision | Fusionné le 08/12/2026 | #84 | Page `/dashboard/candidats/revision`, rappel « Ta vitalité baisse » au QG. Vérificateur de la révision : 35 contrôles. L'écran d'achat attend les conditions de vente |
-| Mouvement (A0 à A6) | Plan proposé le 13/12/2026, à valider | — | Voir `plans/pending/animations.md` |
+| Mouvement (A0 à A6) | Plan validé le 13/12/2026 ; A0 (fondations, son) et A1 (portail 3D de l'accueil) faits sur `feat/front-portail`, pas encore envoyés | — | Voir `plans/pending/animations.md` ; constat flowbite (variantes responsive écrasées) à traiter dans un lot à part |
 
 Constats pour Gloria (lot 8d) :
 - Dans le suivi des offres d'une mission (administration, Entreprises, puis les missions d'une entreprise), les boutons « Voir » et « Relancer manuellement » n'ont aucune action. Ils sont gardés et nommés, en attendant de savoir ce qu'ils doivent faire. **Décidé le 30/11/2026** : « Voir » ouvre l'offre, « Relancer » renvoie le rappel par e-mail (#66, fusionnée le 30/11/2026).

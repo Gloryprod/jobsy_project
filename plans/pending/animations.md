@@ -60,33 +60,54 @@ Le lot A0 pose aussi :
 
 | Temps | Ce qu'on voit |
 |---|---|
-| 0 s | La page est déjà lisible : la fenêtre « Le Système recrute. », ses deux boutons et la connexion sont du HTML. Le titre reste le plus grand élément affiché en premier |
-| Dès que le navigateur est libre | La scène 3D se charge derrière la fenêtre et apparaît en fondu |
-| + 0,3 s | Un champ d'étoiles et une grille du Système s'allument dans la nuit |
-| + 0,8 s | L'anneau du portail se trace : six segments aux couleurs des rangs, de E (gris) à S. Leurs lettres sont gravées dans l'anneau |
-| + 1,4 s | Des particules sont aspirées vers le centre, en spirale, et de la lumière s'échappe du portail |
-| En continu | Le portail suit le doigt, la souris ou l'inclinaison du téléphone (rotation de quelques degrés) |
-| Au défilement | La caméra avance et traverse le portail. À la fin du haut de page, le tunnel se fond dans la nuit de la page, et les sections « Comment ça marche » prennent le relais |
-| Clic sur « Je cherche des missions » | La caméra plonge dans le portail en 300 ms, puis la page d'inscription s'ouvre. La navigation n'attend jamais plus longtemps |
+| 0 s | La page est déjà lisible : la fenêtre « Le Système recrute. », ses deux boutons et la connexion sont du HTML. Derrière, le portail fixe en CSS est déjà là : anneau aux couleurs des rangs, tunnel, étoiles, grille |
+| Après le chargement complet, au premier moment calme | La scène 3D se charge et remplace le portail fixe en fondu (800 ms), au même endroit et à la même taille |
+| + 0 à 1,4 s | L'éveil : des particules sont aspirées vers le centre, en spirale, et la lumière du portail monte |
+| + 0,3 à 1,8 s | La grille du Système s'allume au sol, depuis le portail |
+| + 0,6 à 1,8 s | Un éclat fait le tour de l'anneau et allume une à une les lettres des rangs, de E à S |
+| Ensuite | Un éclat plus discret toutes les 9 secondes ; les étoiles scintillent lentement (4 à 13 s) |
+| En continu | Sur ordinateur, le portail se tourne vers la souris ; sur Android, il suit l'inclinaison du téléphone (quelques degrés) |
+| Au défilement | La caméra se recentre, avance et traverse le portail. À la fin du haut de page, le tunnel se fond dans la nuit de la page, et les sections « Comment ça marche » prennent le relais |
+| Clic sur « Je cherche des missions » | La caméra plonge dans le portail en 300 ms, puis la page d'inscription s'ouvre. La navigation n'attend jamais plus longtemps. En pause ou sans scène, le lien navigue tout de suite |
 
 Les couleurs viennent de `RANGS_PAR_DEFAUT` (`lib/progression.ts`), donc des données réelles. La piste des motifs des tentures d'Abomey pour l'anneau reste à valider avec Gloria et des utilisateurs : sans validation, l'anneau porte seulement les lettres des rangs.
 
 ### Technique
 
-- **Three.js**, chargé à la demande sur l'accueil seulement, après le premier affichage. Environ 130 à 160 Ko compressés de plus pour l'accueil (accepté par D53). Les autres pages ne le chargent jamais.
+- **Three.js** (0.187), chargé à la demande sur l'accueil seulement, après l'événement `load` puis un moment calme : 554 Ko bruts, **136 Ko compressés** avec la scène (accepté par D53). Il n'est pas préchargé, et les autres pages ne le chargent jamais (vérifié sur `/missions`, `/login`, `/register/candidats`).
+- **Démarrage découpé** pour garder la page réactive : chaque étape lourde (lecture de three.js, contexte WebGL, compilation) dans sa propre tâche, shaders compilés en asynchrone (`compileAsync`), journaux de compilation relus en développement seulement. Ensuite, une image coûte 0,4 ms au fil principal.
+- **Mesure Lighthouse mobile** de l'accueil (13 et 16/12/2026, banc local) :
+
+  | | `main` (486d166), médiane de 3 | A1, médiane de 5 |
+  |---|---|---|
+  | Score | 93 | 87 |
+  | LCP (le paragraphe de la fenêtre) | 3,11 s | 3,08 s |
+  | Blocage (TBT) | 102 ms | 314 ms (229 à 631) |
+  | Indice de vitesse | 1,21 s | 2,25 s (le fondu de la scène compte comme un changement visuel) |
+  | JavaScript transféré | 230 Ko | 364 Ko |
+
+  Le LCP de 3,1 s existait déjà avant A1 : la simulation de Lighthouse y compte l'appel à l'API des missions. À étudier à part.
 - **Canvas décoratif** (`aria-hidden`), derrière le texte. Le texte reste du vrai HTML, lisible et indexable.
 - **Qualité qui s'adapte** :
   - densité d'affichage plafonnée à 1,5 ;
   - si les premières images sont trop lentes, moins de particules, puis la version fixe.
 - **Arrêt** quand le haut de page sort de l'écran ou que l'onglet est caché.
 - **Bouton « Arrêter l'animation »** (WCAG 2.2.2 : un mouvement automatique de plus de 5 secondes doit pouvoir être arrêté). Le choix est gardé sur l'appareil.
-- **iPhone** : l'inclinaison demande une autorisation. On utilise donc le glissement du doigt à la place, sans demander l'autorisation.
+- **iPhone** : l'inclinaison demande une autorisation. Le portail y reste donc face à l'écran : le glissement du doigt sert déjà à faire défiler la page, donc à plonger.
 - **Version fixe**, sans WebGL : un portail dessiné en CSS (dégradés et anneau conique aux couleurs des rangs), sans aucun JavaScript. Elle s'affiche dans quatre cas :
   - « réduire les animations » est activé ;
   - le mode économie de données est actif ;
   - WebGL est absent ;
   - l'appareil est trop lent.
 - **Aucun clignotement** de plus de 3 éclats par seconde (WCAG 2.3.1).
+
+### Constat pendant A1 : flowbite écrase les variantes responsive
+
+`globals.css` importe `flowbite`, c'est-à-dire le CSS précompilé complet de flowbite 4.0.2 (`dist/flowbite.min.css`). Ses utilitaires (`items-end`, `px-4`, `text-4xl`, `grid-cols-2`, `w-full`…) arrivent **après** les variantes `sm:`, `md:` et `lg:` de Tailwind, dans la même couche : sur un élément qui porte les deux, la valeur mobile gagne aussi sur grand écran. Aucun fichier du front n'importe flowbite en JavaScript.
+
+- Mesure du 16/12/2026 : 37 paires en conflit dans 18 fichiers. Exemples sur l'accueil : le titre reste en `text-4xl` au lieu de `sm:text-5xl`, et la grille des rangs garde 2 colonnes au lieu de 6 (`lg:grid-cols-6`).
+- A1 contourne pour son propre code avec `max-lg:` sur les valeurs mobiles.
+- La vraie correction (retirer l'import ou le limiter au thème) touche tout le site : lot à part, avec régression complète et captures de chaque écran.
 
 ## La grammaire des actions (lot A2, dans le kit du Système)
 
@@ -154,7 +175,7 @@ Pas de scène (D52). L'administration reçoit seulement la grammaire des actions
 ## Le son (lots A0, A1, A4 et A5)
 
 - **Sons synthétisés en direct** par le navigateur (Web Audio), sans aucun fichier : 0 Ko, au lieu des 30 Ko annoncés.
-- **Bouton « Son du Système »**, dans le menu du compte et dans l'en-tête de l'accueil :
+- **Bouton « Son du Système »**, dans l'en-tête des pages publiques (fait au lot A1) et dans le menu du compte (lot A2) :
   - le son est coupé par défaut, et le choix est gardé sur l'appareil ;
   - le navigateur interdit de toute façon le son avant le premier geste du visiteur.
 - **Usage** : seulement pour les grands moments et l'ouverture d'une fenêtre du Système. Un son discret accompagne aussi une erreur, jamais un simple appui. Volume bas.
