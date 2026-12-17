@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import useSWR from "swr";
 import api from "@/lib/api";
 import { formaterFcfa } from "@/lib/formats";
-import { BoutonSysteme, FenetreSysteme, LignesValeurs } from "@/components/systeme";
+import { BoutonSysteme, ChiffreSysteme, FenetreSysteme, LignesValeurs } from "@/components/systeme";
 import { CarteDossier } from "../statut/ElementsDossier";
 import { FenetreRetrait } from "./FenetreRetrait";
 import { Jetons } from "./Jetons";
@@ -45,7 +45,7 @@ export function Tresor() {
       <FenetreSysteme etiquette="Trésor" titre="Ton Trésor" niveauTitre={2} ton="recompense">
         <LignesValeurs
           lignes={[
-            { libelle: "Disponible", valeur: formaterFcfa(c.balance_available), ton: "or" },
+            { libelle: "Disponible", valeur: <ChiffreSysteme valeur={c.balance_available} format={(n) => formaterFcfa(n) ?? ""} />, ton: "or" },
             { libelle: "Scellé", valeur: formaterFcfa(c.balance_pending) },
             { libelle: "Total gagné", valeur: formaterFcfa(c.total_earned) },
           ]}

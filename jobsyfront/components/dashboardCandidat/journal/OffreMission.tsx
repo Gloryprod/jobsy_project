@@ -254,9 +254,9 @@ export function OffreMission({ offreId }: { offreId: string }) {
 function SqueletteOffre() {
   return (
     <div className="mx-auto grid max-w-3xl gap-6 p-2 sm:p-4" aria-busy="true" aria-label="Chargement de l'offre">
-      <div className="h-6 w-40 animate-pulse rounded bg-slate-200 motion-reduce:animate-none" />
-      <div className="h-10 w-3/4 animate-pulse rounded bg-slate-200 motion-reduce:animate-none" />
-      <div className="h-96 animate-pulse rounded-[4px] bg-systeme-panneau motion-reduce:animate-none" />
+      <div className="h-6 w-40 systeme-squelette rounded bg-slate-200" />
+      <div className="h-10 w-3/4 systeme-squelette rounded bg-slate-200" />
+      <div className="h-96 systeme-squelette rounded-[4px] bg-systeme-panneau" />
     </div>
   );
 }

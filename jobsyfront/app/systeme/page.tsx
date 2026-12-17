@@ -10,6 +10,7 @@ import {
 } from "@/components/systeme";
 import { RANGS_PAR_DEFAUT, formaterXp, progressionVersRangSuivant } from "@/lib/progression";
 import { ExempleInvitation } from "./ExempleInvitation";
+import { ExempleGrammaire } from "./ExempleGrammaire";
 import { ExempleMouvement } from "./ExempleMouvement";
 
 export const metadata: Metadata = {
@@ -170,6 +171,13 @@ export default function KitSystemePage() {
           description="Les quatre durées du mouvement (plans/pending/animations.md) et les sons du Système, coupés par défaut. Avec « réduire les animations », les barres se remplissent sans transition."
         >
           <ExempleMouvement />
+        </Section>
+
+        <Section
+          titre="Grammaire des actions"
+          description="Chaque action reçoit une réponse courte (lot A2) : appui, survol, envoi, succès, erreur, fenêtre, filtre, chiffre, barre, case, champ refusé, liste et chargement. Avec « réduire les animations », plus rien ne se déplace, mais les couleurs et les états restent."
+        >
+          <ExempleGrammaire />
         </Section>
       </div>
     </main>

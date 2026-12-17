@@ -3,7 +3,6 @@ import { useState } from "react";
 import Header from "@/components/dashboardAdmin/layout/Header";
 import Navigation from "@/components/dashboardAdmin/layout/Navigation";
 import { UserProvider } from "@/context/UserProvider";
-import { Toaster } from "react-hot-toast";
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const queryClient = new QueryClient();
@@ -43,13 +42,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         {/* Contenu principal, aux polices du thème (lot 8d) : texte lisible, titres dans la police du Système, titre de page en bleu marine */}
                         <main id="contenu" tabIndex={-1} className="flex-1 overflow-y-auto p-4 md:p-8 no-scrollbar focus:outline-none font-lisible [&_h1]:font-systeme [&_h1]:text-[#000080] [&_h2]:font-systeme">
                             <div className="w-full mx-auto">
-                                <Toaster
-                                    position="top-right"
-                                    toastOptions={{
-                                        duration: 6000,
-                                        style: { borderRadius: '10px' },
-                                    }}
-                                />
                                 {children}
                             </div>
                         </main>

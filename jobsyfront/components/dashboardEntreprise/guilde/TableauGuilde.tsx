@@ -5,7 +5,7 @@ import useSWR from "swr";
 import api from "@/lib/api";
 import { useUser } from "@/context/UserProvider";
 import { formaterDateCourte, formaterFcfa } from "@/lib/formats";
-import { BoutonSysteme, EmblemeRang, FenetreSysteme, LignesValeurs } from "@/components/systeme";
+import { BoutonSysteme, ChiffreSysteme, EmblemeRang, FenetreSysteme, LignesValeurs } from "@/components/systeme";
 import { CarteRealite, ErreurSection, LienDiscret, LienRealite, PastilleStatut } from "@/components/dashboardCandidat/qg/CarteRealite";
 import { FenetreRecharge } from "./FenetreRecharge";
 import { decrireMouvement, type Mouvement, type TableauGuilde as Donnees } from "./regles";
@@ -128,7 +128,7 @@ export function TableauGuilde() {
           <FenetreSysteme etiquette="Portefeuille" titre="Solde du compte" niveauTitre={2} ton="recompense" balayage={false}>
             <LignesValeurs
               lignes={[
-                { libelle: "Disponible", valeur: formaterFcfa(s.wallet_balance) ?? "0 FCFA", ton: "or" },
+                { libelle: "Disponible", valeur: <ChiffreSysteme valeur={Number(s.wallet_balance) || 0} format={(n) => formaterFcfa(n) ?? ""} />, ton: "or" },
                 { libelle: "Sous séquestre", valeur: formaterFcfa(s.balance_locked) ?? "0 FCFA" },
               ]}
             />

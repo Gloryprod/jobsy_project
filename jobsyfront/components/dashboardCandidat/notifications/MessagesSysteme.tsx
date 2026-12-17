@@ -86,7 +86,7 @@ export function MessagesSysteme() {
       {[...groupes].map(([libelle, liste]) => (
         <section key={libelle} aria-label={libelle} className="grid gap-2">
           <h2 className="text-sm font-bold text-slate-600 first-letter:uppercase">{libelle}</h2>
-          <ul className="grid gap-2">
+          <ul className="systeme-cascade grid gap-2">
             {liste.map((n) => {
               const lien = lienDe(n);
               return (

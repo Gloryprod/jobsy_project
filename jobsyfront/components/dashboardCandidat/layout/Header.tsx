@@ -6,6 +6,7 @@ import { Briefcase, ChevronDown, LogOut, User } from 'lucide-react';
 import { useUser } from '@/context/UserProvider';
 import { useLogout } from '@/lib/logout';
 import { NotificationBell } from '@/components/dashboardCandidat/notifications/NotificationBell';
+import { CaseMenuSon } from '@/components/systeme/CaseMenuSon';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -57,6 +58,7 @@ export default function Header() {
                   Mon profil
                 </Link>
               </DropdownMenuItem>
+              <CaseMenuSon className="min-h-11" />
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={handleLogout} className="min-h-11 text-red-700 focus:text-red-700">
                 <LogOut aria-hidden="true" className="h-4 w-4 text-red-700" />

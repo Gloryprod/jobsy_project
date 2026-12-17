@@ -12,7 +12,7 @@ export function QuetesDuJour({ quetes }: { quetes: Quete[] | null }) {
           </p>
           {/* Places réservées : la fenêtre garde à peu près sa hauteur à l'arrivée des quêtes, le bas de la page ne saute pas */}
           {[0, 1].map((i) => (
-            <div key={i} aria-hidden="true" className="h-40 animate-pulse rounded-[3px] border border-systeme-lueur/15 bg-systeme-nuit/60 motion-reduce:animate-none" />
+            <div key={i} aria-hidden="true" className="h-40 systeme-squelette rounded-[3px] border border-systeme-lueur/15 bg-systeme-nuit/60" />
           ))}
         </div>
       ) : (

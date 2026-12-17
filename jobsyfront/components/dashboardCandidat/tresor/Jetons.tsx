@@ -2,6 +2,7 @@
 
 import useSWR from "swr";
 import api from "@/lib/api";
+import { ChiffreSysteme } from "@/components/systeme";
 import { CarteDossier } from "../statut/ElementsDossier";
 import { decrireMouvementJeton, type Jetons as DonneesJetons } from "./regles";
 
@@ -19,7 +20,7 @@ export function Jetons() {
   return (
     <CarteDossier id="jetons" titre="Jetons">
       <p className="text-lg text-slate-900">
-        Tu as <strong className="font-systeme tabular-nums">{data.solde}</strong> jeton{data.solde > 1 ? "s" : ""}.
+        Tu as <strong className="font-systeme tabular-nums"><ChiffreSysteme valeur={data.solde} /></strong> jeton{data.solde > 1 ? "s" : ""}.
       </p>
       <p className="text-sm text-slate-700">
         Tu gagnes des jetons par ton activité : l&apos;analyse de ton CV, chaque mission validée, chaque formation certifiée. Ils

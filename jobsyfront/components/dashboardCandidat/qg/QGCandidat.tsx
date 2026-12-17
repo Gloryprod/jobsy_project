@@ -119,12 +119,12 @@ function SqueletteQG() {
   return (
     <div className="grid gap-6 p-2 sm:p-4" aria-busy="true" aria-label="Chargement du tableau de bord">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div className="h-72 animate-pulse rounded-[4px] bg-systeme-panneau motion-reduce:animate-none" />
-        <div className="h-72 animate-pulse rounded-[4px] bg-systeme-panneau motion-reduce:animate-none" />
+        <div className="h-72 systeme-squelette rounded-[4px] bg-systeme-panneau" />
+        <div className="h-72 systeme-squelette rounded-[4px] bg-systeme-panneau" />
       </div>
       <div className="grid gap-6 xl:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="h-48 animate-pulse rounded-2xl bg-slate-200 motion-reduce:animate-none" />
+          <div key={i} className="h-48 systeme-squelette rounded-2xl bg-slate-200" />
         ))}
       </div>
     </div>

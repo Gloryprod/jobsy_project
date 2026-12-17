@@ -273,7 +273,7 @@ export function PageRecrutes({ missionId }: { missionId: string }) {
         ) : recrutes.length === 0 ? (
           <p className="text-slate-600">Aucun recruté pour le moment. Les candidats qui acceptent votre offre de prise de service apparaissent ici.</p>
         ) : (
-          <ul className="grid gap-4 lg:grid-cols-2">
+          <ul className="systeme-cascade grid gap-4 lg:grid-cols-2">
             {recrutes.map((o) => (
               <li key={o.id} className="grid">
                 <CarteRecrute o={o} disponible={disponible} onAction={(action, bouton) => void agir(action, o, bouton)} />

@@ -194,6 +194,149 @@
   .systeme-fenetre::after { bottom: 5px; right: 5px; border-width: 0 2px 2px 0; }
 }
 
+/* ---------- Grammaire des actions (lot A2, plans/pending/animations.md) ---------- */
+
+/* Angle du trait d'énergie qui court sur le contour d'un bouton pendant un envoi */
+@property --systeme-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes systeme-fondu { from { opacity: 0; } }
+@keyframes systeme-fondu-sortie { to { opacity: 0; } }
+@keyframes systeme-envoi { to { --systeme-angle: 360deg; } }
+@keyframes systeme-trace { from { stroke-dashoffset: 1; } }
+@keyframes systeme-arrivee { from { opacity: 0; translate: 0 8px; } }
+@keyframes systeme-squelette { to { translate: 100% 0; } }
+/* Deux tremblements de 4 px */
+@keyframes systeme-secousse {
+  20%, 60% { translate: -4px 0; }
+  40%, 80% { translate: 4px 0; }
+}
+/* Fenêtre et menu : ils grandissent depuis leur déclencheur et se découvrent de haut en bas. La marge de 60 px garde la lueur visible */
+@keyframes systeme-ouverture {
+  from { opacity: 0; scale: 0.92; clip-path: inset(-60px -60px 100% -60px); }
+  to { opacity: 1; scale: 1; clip-path: inset(-60px); }
+}
+@keyframes systeme-fermeture { to { opacity: 0; scale: 0.96; } }
+/* Notification : elle glisse depuis le haut et se trace de gauche à droite */
+@keyframes systeme-notification {
+  from { opacity: 0; translate: 0 -12px; clip-path: inset(-40px 100% -40px -40px); }
+  to { opacity: 1; translate: 0 0; clip-path: inset(-40px); }
+}
+@keyframes systeme-notification-sortie { to { opacity: 0; translate: 0 -8px; } }
+
+@layer components {
+  /* Fenêtre (Radix Dialog) et menu (Radix DropdownMenu) : 320 ms à l'ouverture, 180 ms à la fermeture */
+  .systeme-ouvrable[data-state="open"] { animation: systeme-ouverture var(--duree-fenetre) var(--ease-systeme) both; }
+  .systeme-ouvrable[data-state="closed"] { animation: systeme-fermeture 180ms ease-in both; }
+
+  /* Envoi en cours : un trait d'énergie court sur le contour, jusqu'à la réponse */
+  .systeme-envoi::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    padding: 2px;
+    border-radius: 5px;
+    pointer-events: none;
+    background: conic-gradient(from var(--systeme-angle), transparent 0 62%, var(--color-systeme-lueur) 82%, #fff 90%, transparent 96%);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    animation: systeme-envoi 1.1s linear infinite;
+  }
+
+  /* Coche qui se trace : SVG dont le tracé porte pathLength="1" */
+  .systeme-coche path { stroke-dasharray: 1; animation: systeme-trace 400ms var(--ease-systeme) 120ms both; }
+
+  /* Liste qui apparaît : 40 ms d'écart, 6 éléments au plus ; les suivants arrivent avec le sixième */
+  .systeme-cascade > * { animation: systeme-arrivee 200ms var(--ease-systeme) 200ms both; }
+  .systeme-cascade > :nth-child(1) { animation-delay: 0ms; }
+  .systeme-cascade > :nth-child(2) { animation-delay: 40ms; }
+  .systeme-cascade > :nth-child(3) { animation-delay: 80ms; }
+  .systeme-cascade > :nth-child(4) { animation-delay: 120ms; }
+  .systeme-cascade > :nth-child(5) { animation-delay: 160ms; }
+
+  /* Chargement : un balayage lent parcourt le squelette, au lieu de clignoter */
+  .systeme-squelette { position: relative; overflow: hidden; }
+  .systeme-squelette::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    translate: -100% 0;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.28), transparent);
+    animation: systeme-squelette 1.6s ease-in-out infinite;
+  }
+
+  /* Barre de progression : elle se remplit depuis zéro à l'apparition, puis jusqu'à chaque nouvelle valeur */
+  .systeme-remplissage {
+    translate: calc((var(--ratio) - 1) * 100%) 0;
+    transition: translate 600ms var(--ease-systeme);
+  }
+  @starting-style {
+    .systeme-remplissage { translate: -100% 0; }
+  }
+
+  /* Case à cocher et bouton radio : la coche se trace (120 ms). --case donne la couleur, --case-coche celle de la coche.
+     flowbite impose, en !important, le fond et le contour d'une case cochée en currentColor : color porte donc la couleur,
+     et son image de coche est retirée au profit du tracé */
+  .case-systeme {
+    --case: var(--color-systeme-lueur);
+    --case-coche: var(--color-systeme-nuit);
+    color: var(--case);
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    margin: 0;
+    border: 2px solid var(--case);
+    border-radius: 3px;
+    background-color: transparent;
+    cursor: pointer;
+    transition: background-color var(--duree-reflexe);
+  }
+  .case-systeme[type="radio"] { border-radius: 50%; }
+  .case-systeme:checked { background-color: var(--case); background-image: none; }
+  .case-systeme:disabled { cursor: not-allowed; opacity: 0.5; }
+  .case-systeme::before {
+    content: "";
+    width: 75%;
+    height: 75%;
+    background: var(--case-coche);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5l3.5 3.5L13.5 4' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path var(--duree-reflexe) var(--ease-systeme);
+  }
+  .case-systeme[type="radio"]::before { width: 50%; height: 50%; mask: none; border-radius: 50%; clip-path: circle(0); }
+  .case-systeme:checked::before { clip-path: inset(0); }
+  .case-systeme[type="radio"]:checked::before { clip-path: circle(50%); }
+  .case-marine { --case: #000080; --case-coche: #fff; }
+
+  /* Message d'erreur (role="alert") : il apparaît et tremble deux fois. Message d'un champ refusé (id en « -erreur ») : fondu */
+  [role="alert"] { animation: systeme-fondu var(--duree-etat) ease-out, systeme-secousse 240ms ease-in-out; }
+  [id$="-erreur"] { animation: systeme-fondu var(--duree-etat) ease-out; }
+}
+
+/* Mode réduit : plus aucun déplacement ; les changements de couleur et d'état restent (WCAG 2.3.3) */
+@media (prefers-reduced-motion: reduce) {
+  .systeme-ouvrable[data-state="open"],
+  [data-slot="sheet-content"][data-state="open"] { animation: systeme-fondu 150ms ease-out both !important; }
+  .systeme-ouvrable[data-state="closed"],
+  [data-slot="sheet-content"][data-state="closed"] { animation: systeme-fondu-sortie 150ms ease-in both !important; }
+  .systeme-envoi::after { animation: none; background: var(--color-systeme-lueur); }
+  .systeme-coche path,
+  .systeme-cascade > *,
+  .systeme-squelette::after { animation: none; }
+  .systeme-remplissage { transition: none; }
+  .case-systeme::before { transition: none; }
+  [role="alert"] { animation: systeme-fondu var(--duree-etat) ease-out; }
+}
+
+/* Contraste élevé de Windows : les cases reprennent leur dessin natif */
+@media (forced-colors: active) {
+  .case-systeme { appearance: auto; }
+  .case-systeme::before { content: none; }
+}
+
 @layer utilities {
   /* Masquer la scrollbar pour Chrome, Safari et Opera */
   .no-scrollbar::-webkit-scrollbar {

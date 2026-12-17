@@ -18,6 +18,8 @@ import {
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { BoutonSon } from "@/components/systeme/BoutonSon";
+import { CaseMenuSon } from "@/components/systeme/CaseMenuSon";
 import { SECTIONS_ENTREPRISE, estActive, type SectionEspace } from "./Navigation";
 
 const FOCUS = "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#F0E68C]";
@@ -101,10 +103,12 @@ interface EnteteEspaceProps {
     profil?: string;
     /** Cloche des notifications, si l'espace en reçoit ; elle reçoit l'en-tête comme conteneur de son menu */
     cloche?: (conteneur: HTMLElement | null) => ReactNode;
+    /** Réglage « Son du Système » (D54) : pas dans l'administration, qui reste sobre */
+    son?: boolean;
 }
 
 /** En-tête des espaces sobres (lot 7a, partagé avec l'administration au lot 8d) : logo, notifications, compte, menu mobile. */
-export function EnteteEspace({ sections, accueil, nom, espace, profil, cloche }: EnteteEspaceProps) {
+export function EnteteEspace({ sections, accueil, nom, espace, profil, cloche, son = false }: EnteteEspaceProps) {
     const [menuOuvert, setMenuOuvert] = useState(false);
     // Les menus sont rendus dans l'en-tête, qui reste leur repère pour les lecteurs d'écran
     const [entete, setEntete] = useState<HTMLElement | null>(null);
@@ -146,6 +150,12 @@ export function EnteteEspace({ sections, accueil, nom, espace, profil, cloche }:
                                             Mon profil
                                         </Link>
                                     </DropdownMenuItem>
+                                    {!son && <DropdownMenuSeparator />}
+                                </>
+                            )}
+                            {son && (
+                                <>
+                                    <CaseMenuSon className="min-h-11" />
                                     <DropdownMenuSeparator />
                                 </>
                             )}
@@ -189,6 +199,7 @@ export function EnteteEspace({ sections, accueil, nom, espace, profil, cloche }:
                                         </ul>
                                     </div>
                                 ))}
+                                {son && <BoutonSon libelleVisible className="text-white/80 hover:text-white" />}
                                 <button
                                     type="button"
                                     onClick={() => {
@@ -220,6 +231,7 @@ export default function Header() {
             espace="Espace entreprise"
             profil="/dashboard/entreprises/profile"
             cloche={(conteneur) => <Cloche conteneur={conteneur} />}
+            son
         />
     );
 }

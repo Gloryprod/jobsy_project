@@ -102,7 +102,7 @@ export function FenetreRetrait({ ouvert, disponible, onFermer, cibleFocus, onRet
               <div className="flex flex-wrap gap-2">
                 {RESEAUX.map((r) => (
                   <label key={r} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-[3px] border border-systeme-lueur/40 px-3 text-systeme-texte has-checked:border-systeme-lueur has-checked:bg-systeme-lueur/15">
-                    <input id={`retrait-${r}`} type="radio" name="reseau" value={r} checked={reseau === r} onChange={() => setReseau(r)} className="accent-[var(--color-systeme-lueur)]" />
+                    <input id={`retrait-${r}`} type="radio" name="reseau" value={r} checked={reseau === r} onChange={() => setReseau(r)} className="case-systeme size-4" />
                     {r}
                   </label>
                 ))}
