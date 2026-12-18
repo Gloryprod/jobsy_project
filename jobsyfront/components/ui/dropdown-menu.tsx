@@ -6,10 +6,16 @@ import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * Non modal par défaut : un menu n'est pas une fenêtre, il ne masque pas le reste de la page.
+ * En mode modal, une confirmation SweetAlert2 ouverte pendant l'animation de fermeture du menu
+ * prenait le masquage du menu pour l'état d'origine et le rétablissait en se fermant (lot A2).
+ */
 function DropdownMenu({
+  modal = false,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
-  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
+  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" modal={modal} {...props} />
 }
 
 function DropdownMenuPortal({

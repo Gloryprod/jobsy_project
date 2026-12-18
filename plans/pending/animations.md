@@ -136,7 +136,7 @@ Les écrans refaits utilisent le kit (`components/systeme/`) : en animant le kit
 ### Fait au lot A2 (17/12/2026)
 
 - **Kit** : `BoutonSysteme` (appui, survol, envoi), `FiltresSysteme` (indicateur qui glisse), `ChiffreSysteme` (chiffre qui compte), `BarreProgression` (remplissage avec tête lumineuse), `NotificationsSysteme`, `CaseMenuSon`. Les classes `systeme-cascade`, `systeme-squelette` et `case-systeme` sont dans `globals.css`.
-- **Fenêtres et menus** : la grammaire est posée dans les primitives `components/ui/dialog.tsx`, `dropdown-menu.tsx` et `sheet.tsx`. L'administration en profite donc dès maintenant, sans son : seules les fenêtres qui contiennent une fenêtre du Système jouent le son.
+- **Fenêtres et menus** : la grammaire est posée dans les primitives `components/ui/dialog.tsx`, `dropdown-menu.tsx` et `sheet.tsx`. L'administration en profite donc dès maintenant, sans son : seules les fenêtres qui contiennent une fenêtre du Système jouent le son. Les menus sont désormais non modaux par défaut : en mode modal, une confirmation SweetAlert2 ouverte depuis un menu de l'administration rétablissait en se fermant le masquage posé par le menu, et toute la page restait cachée aux lecteurs d'écran (trouvé par la régression 8d).
 - **Notifications** : un seul `Toaster`, dans `app/layout.tsx`. Avant, la racine et chaque espace avaient le leur : chaque notification existait deux fois dans la page et pouvait être annoncée deux fois. L'administration garde l'apparence d'origine jusqu'au lot A6.
 - **Succès** : l'or, la coche tracée et le glissement passent par la notification. Le bouton revient à son état normal.
 - **Erreur** : tout message `role="alert"` apparaît et tremble deux fois. Le déplacement du focus reste celui de chaque écran.
