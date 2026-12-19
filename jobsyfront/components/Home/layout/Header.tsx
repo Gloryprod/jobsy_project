@@ -22,7 +22,7 @@ export default function Header() {
   const chemin = usePathname();
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-systeme-lueur/20 bg-systeme-nuit/95 font-lisible text-systeme-texte backdrop-blur">
+    <header className="systeme-cadre fixed inset-x-0 top-0 z-50 border-b border-systeme-lueur/20 bg-systeme-nuit/95 font-lisible text-systeme-texte backdrop-blur">
       {/* Lien d'évitement : chaque page publique a une zone principale #contenu */}
       <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:bg-systeme-lueur focus:px-4 focus:py-2.5 focus:font-bold focus:text-systeme-nuit">
         Aller au contenu

@@ -9,6 +9,7 @@ import { useLogout } from '@/lib/logout';
 import { formaterFcfa } from '@/lib/formats';
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { BoutonSon } from '@/components/systeme/BoutonSon';
+import { useIndicateur } from '@/components/systeme/useIndicateur';
 import { BARRE_DU_BAS, GROUPES_CANDIDAT, pageActive } from './pages';
 
 const FOCUS = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#F0E68C]';
@@ -23,6 +24,7 @@ export default function Navigation({ reduit, setReduit }: NavigationProps) {
   const { user } = useUser();
   const { handleLogout } = useLogout();
   const active = pageActive(usePathname());
+  const [liste, indicateur] = useIndicateur<HTMLDivElement>('[aria-current=page]', `${active} ${reduit}`);
   const solde = formaterFcfa(user?.candidat?.wallet?.balance);
 
   return (
@@ -39,7 +41,15 @@ export default function Navigation({ reduit, setReduit }: NavigationProps) {
         </button>
       </div>
 
-      <div className="no-scrollbar flex-1 space-y-5 overflow-y-auto pr-1">
+      <div ref={liste} className="no-scrollbar relative flex-1 space-y-5 overflow-y-auto pr-1">
+        {/* L'indicateur glisse vers la page en cours (lot A3) */}
+        {indicateur && (
+          <span
+            aria-hidden="true"
+            style={indicateur}
+            className="absolute top-0 left-0 rounded-xl bg-[#F0E68C] transition-[translate] duration-(--duree-etat) ease-systeme motion-reduce:transition-none"
+          />
+        )}
         {GROUPES_CANDIDAT.map((groupe, rang) => (
           <div key={groupe.titre ?? rang} className="space-y-1.5">
             {groupe.titre && !reduit && <p className="px-3 text-xs font-bold tracking-wider text-white/60 uppercase">{groupe.titre}</p>}
@@ -52,8 +62,8 @@ export default function Navigation({ reduit, setReduit }: NavigationProps) {
                       href={page.href}
                       aria-current={estActive ? 'page' : undefined}
                       title={reduit ? page.nom : undefined}
-                      className={`flex min-h-11 items-center rounded-xl text-sm font-semibold ${FOCUS} ${reduit ? 'justify-center p-2.5' : 'gap-3 px-3'} ${
-                        estActive ? 'bg-[#F0E68C] text-black' : 'text-white hover:bg-white/10'
+                      className={`relative flex min-h-11 items-center rounded-xl text-sm font-semibold transition-colors duration-(--duree-etat) ${FOCUS} ${reduit ? 'justify-center p-2.5' : 'gap-3 px-3'} ${
+                        estActive ? `text-black ${indicateur ? '' : 'bg-[#F0E68C]'}` : 'text-white hover:bg-white/10'
                       }`}
                     >
                       <page.icone aria-hidden="true" className="h-4 w-4 shrink-0" />
@@ -101,16 +111,25 @@ export function BarreDuBas() {
   const { handleLogout } = useLogout();
   const active = pageActive(usePathname());
   const dansPlus = !!active && !BARRE_DU_BAS.some((p) => p.id === active);
+  const [barre, indicateur] = useIndicateur<HTMLUListElement>('[data-actif=true]', active);
   const nom = [user?.prenom, user?.nom].filter(Boolean).join(' ') || 'Mon espace';
   const entree = (estActive: boolean) =>
-    `flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-lg px-1 text-xs font-semibold ${FOCUS} ${estActive ? 'text-[#F0E68C]' : 'text-white/80 hover:text-white'}`;
+    `relative flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-lg px-1 text-xs font-semibold transition-colors duration-(--duree-etat) ${FOCUS} ${estActive ? 'text-[#F0E68C]' : 'text-white/80 hover:text-white'}`;
 
   return (
     <nav aria-label="Navigation principale" className="border-t border-white/10 bg-[#000080] pb-[env(safe-area-inset-bottom)] font-lisible">
-      <ul className="flex items-stretch px-1">
+      <ul ref={barre} className="relative flex items-stretch px-1">
+        {/* Le trait d'or glisse vers la page en cours (lot A3) */}
+        {indicateur && (
+          <li
+            aria-hidden="true"
+            style={indicateur}
+            className="pointer-events-none absolute top-0 left-0 border-t-3 border-[#F0E68C] bg-linear-to-b from-[#F0E68C]/15 to-transparent transition-[translate,width] duration-(--duree-etat) ease-systeme motion-reduce:transition-none"
+          />
+        )}
         {BARRE_DU_BAS.map((page) => (
           <li key={page.id} className="flex flex-1">
-            <Link href={page.href} aria-current={active === page.id ? 'page' : undefined} className={entree(active === page.id)}>
+            <Link href={page.href} aria-current={active === page.id ? 'page' : undefined} data-actif={active === page.id} className={entree(active === page.id)}>
               <page.icone aria-hidden="true" className="h-5 w-5" />
               <span>{page.court ?? page.nom}</span>
             </Link>
@@ -119,7 +138,7 @@ export function BarreDuBas() {
         <li className="flex flex-1">
           <Sheet open={plusOuvert} onOpenChange={setPlusOuvert}>
             <SheetTrigger asChild>
-              <button type="button" className={`${entree(dansPlus)} cursor-pointer`}>
+              <button type="button" data-actif={dansPlus} className={`${entree(dansPlus)} cursor-pointer`}>
                 <Menu aria-hidden="true" className="h-5 w-5" />
                 <span>Plus</span>
               </button>

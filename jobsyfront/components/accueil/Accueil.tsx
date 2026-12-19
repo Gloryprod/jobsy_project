@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EmblemeRang, FenetreSysteme, LienSysteme } from "@/components/systeme";
+import { FenetrePrincipale } from "@/components/systeme/ChangementDePage";
 import { RANGS_PAR_DEFAUT, formaterXp } from "@/lib/progression";
 import { DernieresMissions } from "./DernieresMissions";
 import { LienPortail } from "./LienPortail";
@@ -44,27 +45,29 @@ export function Accueil() {
       <section aria-labelledby="accueil-titre" className="relative min-h-[150svh] motion-reduce:min-h-0">
         {/* max-lg: les utilitaires de flowbite, chargés après ceux de Tailwind, écraseraient sinon les variantes lg: */}
         <div className="pointer-events-none relative z-10 mx-auto flex min-h-svh max-w-6xl px-4 pt-24 sm:px-6 max-lg:items-end max-lg:pb-8 lg:items-center lg:pb-12">
-          <FenetreSysteme etiquette="Système" className="pointer-events-auto w-full max-w-xl gap-5 p-6 sm:p-8">
-            <h1 id="accueil-titre" className="font-systeme text-4xl font-black text-balance sm:text-5xl">
-              Le Système recrute.
-            </h1>
-            <p className="text-lg text-systeme-texte">
-              Jobsy aide les jeunes du Bénin à décrocher leurs premières missions rémunérées. Formez-vous, montez en rang, et les entreprises peuvent
-              vous inviter sur leurs missions.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <LienPortail href="/register/candidats">Je cherche des missions</LienPortail>
-              <LienSysteme href="/register/entreprises" variante="contour">
-                Je recrute
-              </LienSysteme>
-            </div>
-            <p className="text-sm text-systeme-attenue">
-              Déjà un compte ?{" "}
-              <Link href="/login" className="font-bold text-systeme-lueur underline underline-offset-2">
-                Se connecter
-              </Link>
-            </p>
-          </FenetreSysteme>
+          <FenetrePrincipale>
+            <FenetreSysteme etiquette="Système" className="pointer-events-auto w-full max-w-xl gap-5 p-6 sm:p-8">
+              <h1 id="accueil-titre" className="font-systeme text-4xl font-black text-balance sm:text-5xl">
+                Le Système recrute.
+              </h1>
+              <p className="text-lg text-systeme-texte">
+                Jobsy aide les jeunes du Bénin à décrocher leurs premières missions rémunérées. Formez-vous, montez en rang, et les entreprises peuvent
+                vous inviter sur leurs missions.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <LienPortail href="/register/candidats">Je cherche des missions</LienPortail>
+                <LienSysteme href="/register/entreprises" variante="contour">
+                  Je recrute
+                </LienSysteme>
+              </div>
+              <p className="text-sm text-systeme-attenue">
+                Déjà un compte ?{" "}
+                <Link href="/login" className="font-bold text-systeme-lueur underline underline-offset-2">
+                  Se connecter
+                </Link>
+              </p>
+            </FenetreSysteme>
+          </FenetrePrincipale>
         </div>
         {/* Après le contenu : au clavier, le bouton d'arrêt de l'animation vient après les liens */}
         <Portail />

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Header from '@/components/dashboardCandidat/layout/Header';
 import Navigation, { BarreDuBas } from '@/components/dashboardCandidat/layout/Navigation';
+import { ChangementDePage } from '@/components/systeme/ChangementDePage';
 import { UserProvider } from '@/context/UserProvider';
 
 // En-tête, barre latérale (ordinateur) et barre du bas (téléphone) de l'espace candidat, refaits au lot 8a
@@ -35,14 +36,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     </div>
 
                     {/* Sur téléphone, la marge du bas laisse la place à la barre de navigation */}
-                    <main id="contenu" tabIndex={-1} className="flex-1 overflow-y-auto p-4 md:p-2 pb-24 md:pb-8 no-scrollbar focus:outline-none">
-                        <div className="w-full mx-auto">
-                            {children}
-                        </div>
-                    </main>
+                    <ChangementDePage>
+                        <main id="contenu" tabIndex={-1} className="flex-1 overflow-y-auto p-4 md:p-2 pb-24 md:pb-8 no-scrollbar focus:outline-none">
+                            <div className="w-full mx-auto">
+                                {children}
+                            </div>
+                        </main>
+                    </ChangementDePage>
                 </div>
 
-                <div className="md:hidden fixed bottom-0 left-0 right-0 z-50">
+                <div className="systeme-cadre md:hidden fixed bottom-0 left-0 right-0 z-50">
                     <BarreDuBas />
                 </div>
             </div>

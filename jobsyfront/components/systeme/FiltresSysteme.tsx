@@ -1,7 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
+import { useIndicateur } from "./useIndicateur";
 
 type Props<T extends string> = {
   options: readonly { valeur: T; libelle: string }[];
@@ -15,24 +15,7 @@ type Props<T extends string> = {
  * vers le filtre choisi en 200 ms ; en mode réduit, il s'y place directement.
  */
 export function FiltresSysteme<T extends string>({ options, valeur, onChange, className }: Props<T>) {
-  const groupe = useRef<HTMLDivElement>(null);
-  const [indicateur, setIndicateur] = useState<CSSProperties>();
-
-  useLayoutEffect(() => {
-    const conteneur = groupe.current;
-    if (!conteneur) return;
-    const placer = () => {
-      const actif = conteneur.querySelector<HTMLElement>("[aria-pressed=true]");
-      setIndicateur(
-        actif ? { width: actif.offsetWidth, height: actif.offsetHeight, translate: `${actif.offsetLeft}px ${actif.offsetTop}px` } : undefined,
-      );
-    };
-    placer();
-    // Les pastilles passent à la ligne selon la largeur : l'indicateur suit
-    const observateur = new ResizeObserver(placer);
-    observateur.observe(conteneur);
-    return () => observateur.disconnect();
-  }, [valeur]);
+  const [groupe, indicateur] = useIndicateur<HTMLDivElement>("[aria-pressed=true]", valeur);
 
   return (
     <div ref={groupe} className={cn("relative flex flex-wrap gap-2", className)}>
