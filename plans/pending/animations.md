@@ -189,6 +189,20 @@ Les écrans refaits utilisent le kit (`components/systeme/`) : en animant le kit
 | Révision réussie | Révision | La vitalité remonte jusqu'à 100 et la barre se remplit | Accord montant |
 | Quête du jour accomplie | QG | La quête se coche et s'éteint en or | Clic |
 
+### Fait au lot A4 (19/12/2026)
+
+- **Une seule mécanique** pour tous les moments, `useScene` (`components/systeme/useScene.ts`) : elle pose `data-scene` sur la fenêtre pendant 1,2 s au plus, joue le son et écoute le toucher, le clic et Échap. Les animations n'existent que sous `[data-scene]` : l'état final est l'apparence normale, et le mode réduit n'en voit aucune.
+- **Briques du kit**, en CSS, sans image ni dépendance : `EmblemeRang forge`, `SceauSysteme` (posé ou brisé), `SceauPose`, `PortailMini`, `Coche`, `AnnonceScene` (la phrase pour les lecteurs d'écran). `ChiffreSysteme` et `BarreProgression` savent partir de la valeur d'avant (`depuis`). Catalogue : `/systeme`, section « Grands moments ».
+- **Une seule fois** : l'API ne dit pas ce que le candidat a déjà vu. L'appareil le retient (`lib/dejaVu.ts`, stockage local, jamais envoyé). Sur un appareil neuf, seules les missions et les récompenses des 30 derniers jours jouent leur scène. Si le stockage est refusé, aucune scène ne joue.
+- **Seulement du vrai** : montants, XP, jetons et vitalité viennent de l'API, relus au moment de la scène pour la mission validée. Une quête n'est cochée que si les données prouvent qu'elle est faite : une offre expirée disparaît sans être fêtée.
+- **Écarts avec le tableau** :
+  - mission validée et récompense versée : l'entreprise agit, donc la scène joue à la visite suivante du candidat ;
+  - rang de départ : la scène joue la première fois que le rang tiré du CV apparaît sur l'appareil, donc une fois aussi pour un candidat déjà inscrit ;
+  - quête accomplie : la quête cochée reste affichée pendant toute la visite, puis disparaît ;
+  - certificat : le sceau s'imprime à la première ouverture du certificat, puis il reste posé.
+- **Son** : quatre sons ajoutés (accord montant, carillon court, récompense versée, clic). Si la page vient d'être chargée sans aucun geste, le navigateur retient le son : il est alors abandonné, au lieu de partir en retard au premier clic.
+- **Réévaluation** : pendant la scène, Échap ou un toucher à côté montre l'état final ; la fenêtre ne se ferme qu'au geste suivant. « Continuer » ferme tout de suite.
+
 ### Entreprise (lot A5)
 
 | Moment | Écran | Scène | Son (si activé) |

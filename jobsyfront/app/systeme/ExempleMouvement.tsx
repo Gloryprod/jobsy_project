@@ -20,6 +20,10 @@ const SONS: { nom: NomSon; libelle: string }[] = [
   { nom: "rang", libelle: "Rang gagné" },
   { nom: "erreur", libelle: "Erreur" },
   { nom: "sceau", libelle: "Sceau" },
+  { nom: "accord", libelle: "Accord montant" },
+  { nom: "carillon", libelle: "Carillon court" },
+  { nom: "versement", libelle: "Récompense versée" },
+  { nom: "clic", libelle: "Quête accomplie" },
 ];
 
 /** Catalogue : les durées du mouvement et les sons du Système (lot A0). */

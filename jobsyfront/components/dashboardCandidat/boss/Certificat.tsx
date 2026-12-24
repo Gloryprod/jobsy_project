@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import useSWR from "swr";
 import { ArrowLeft, Copy, Download, ExternalLink } from "lucide-react";
 import api from "@/lib/api";
-import { BoutonSysteme, FenetreSysteme, LignesValeurs } from "@/components/systeme";
+import { BoutonSysteme, FenetreSysteme, LignesValeurs, SceauPose } from "@/components/systeme";
+import { lireVu, noterVu } from "@/lib/dejaVu";
 import { Alerte } from "../epreuve/Alerte";
 import { lienCarte } from "../donjons/regles";
 import type { CarteFormation } from "../donjons/types";
@@ -26,6 +27,10 @@ export function Certificat({ courseId, courseTitle, certificateHash }: Props) {
   const [telechargement, setTelechargement] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [annonce, setAnnonce] = useState<string | null>(null);
+
+  // Grand moment (lot A4) : le sceau s'imprime à la première ouverture de ce certificat sur cet appareil
+  const [premiereFois] = useState(() => lireVu("certificat", certificateHash) === null);
+  useEffect(() => noterVu("certificat", certificateHash, true), [certificateHash]);
 
   const cheminVerification = `/verify/${certificateHash}`;
   const lienVerification = typeof window === "undefined" ? cheminVerification : `${window.location.origin}${cheminVerification}`;
@@ -78,7 +83,10 @@ export function Certificat({ courseId, courseTitle, certificateHash }: Props) {
       </header>
 
       <FenetreSysteme etiquette="Trésor" titre="Tu es certifié pour cette formation" niveauTitre={2} ton="recompense" className="gap-4">
-        <p className="text-systeme-attenue">Ta réussite est enregistrée sur Jobsy : les entreprises peuvent vérifier ton certificat en ligne.</p>
+        <div className="flex items-center gap-4">
+          <SceauPose active={premiereFois} />
+          <p className="text-systeme-attenue">Ta réussite est enregistrée sur Jobsy : les entreprises peuvent vérifier ton certificat en ligne.</p>
+        </div>
 
         {course && (
           <LignesValeurs

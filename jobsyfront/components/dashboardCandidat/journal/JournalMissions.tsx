@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import Link from "next/link";
 import useSWR from "swr";
 import { ArrowLeft } from "lucide-react";
@@ -7,9 +8,12 @@ import api from "@/lib/api";
 import { formaterDateCourte, formaterFcfa } from "@/lib/formats";
 import { partageRecompense, XP_MISSION_VALIDEE } from "@/lib/recompense";
 import { useUser } from "@/context/UserProvider";
+import { useNouveautes } from "@/hooks/useNouveautes";
 import { BoutonSysteme, FenetreSysteme, LienSysteme } from "@/components/systeme";
 import { CarteRealite, LienDiscret, PastilleStatut } from "../qg/CarteRealite";
+import { STATUTS_MISSION_VALIDEE } from "../qg/types";
 import { BoutonContrat, CarteMissionConfirmee } from "./CarteMissionConfirmee";
+import { MissionValidee } from "./MissionValidee";
 import { STATUT_ARRETEE, STATUTS_TERMINES } from "./regles";
 import type { OffreDetaillee } from "./types";
 
@@ -23,6 +27,14 @@ export function JournalMissions() {
   const { user, loading: chargementUtilisateur } = useUser();
   const candidatId = user?.candidat?.id;
   const offres = useSWR<OffreDetaillee[]>(candidatId ? "/candidat/my-confirmed-missions" : null, lireDonnees);
+  const validees = useMemo(
+    () =>
+      offres.data
+        ?.filter((offre) => STATUTS_MISSION_VALIDEE.includes(offre.status ?? ""))
+        .map((offre) => ({ id: offre.id, date: offre.validated_at ?? offre.paid_at, offre })),
+    [offres.data],
+  );
+  const toutJusteValidees = useNouveautes("missions-validees", candidatId, validees);
 
   if (chargementUtilisateur || (candidatId && offres.isLoading)) return <SqueletteJournal />;
 
@@ -62,6 +74,8 @@ export function JournalMissions() {
   return (
     <div className="mx-auto grid max-w-3xl gap-6 p-2 font-lisible text-slate-900 sm:p-4">
       {enTete}
+
+      {toutJusteValidees.length > 0 && <MissionValidee offres={toutJusteValidees.map((v) => v.offre)} />}
 
       {offres.data.length === 0 ? (
         <FenetreSysteme etiquette="Système" titre="Aucune mission confirmée pour l'instant" balayage={false}>

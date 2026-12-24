@@ -50,16 +50,13 @@ export function QGCandidat() {
   // Les quêtes attendent les trois listes dont elles dépendent (ou leur erreur)
   const listesPretes =
     (candidatures.data || candidatures.error) && (inscriptions.data || inscriptions.error) && (propositions.data || propositions.error);
-  const quetes =
-    maintenant !== null && listesPretes
-      ? quetesDuJour({
-          profil: profil.data,
-          candidatures: candidatures.data,
-          inscriptions: inscriptions.data,
-          propositions: propositions.data,
-          maintenant,
-        })
-      : null;
+  const donnees = {
+    profil: profil.data,
+    candidatures: candidatures.data,
+    inscriptions: inscriptions.data,
+    propositions: propositions.data,
+  };
+  const quetes = maintenant !== null && listesPretes ? quetesDuJour({ ...donnees, maintenant }) : null;
 
   const missionsValidees = candidatures.data
     ? candidatures.data.filter((c) => STATUTS_MISSION_VALIDEE.includes(c.mission_offers?.status ?? "")).length
@@ -97,7 +94,7 @@ export function QGCandidat() {
           missionsValidees={missionsValidees}
           formationsCertifiees={formationsCertifiees}
         />
-        <QuetesDuJour quetes={quetes} />
+        <QuetesDuJour candidatId={profil.data.id} quetes={quetes} donnees={donnees} />
       </div>
 
       <div className="grid items-start gap-6 xl:grid-cols-3">
