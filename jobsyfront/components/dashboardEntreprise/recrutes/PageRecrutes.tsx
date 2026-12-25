@@ -9,6 +9,7 @@ import { statutErreur } from "@/lib/erreurs";
 import { formaterDateCourte, formaterFcfa } from "@/lib/formats";
 import { ConfirmationRefus } from "@/components/dashboardCandidat/commun/ConfirmationRefus";
 import { ErreurSection, LienDiscret, PastilleStatut } from "@/components/dashboardCandidat/qg/CarteRealite";
+import { SceneGuilde, type SceneAnnonce } from "../guilde/SceneGuilde";
 import type { MissionGuilde } from "../missions/regles";
 import { FenetreDemarrage } from "./FenetreDemarrage";
 import { FenetreValidation } from "./FenetreValidation";
@@ -29,7 +30,7 @@ import {
 } from "./regles";
 
 type Action = "bloquer" | "kkiapay" | "demarrer" | "ecarter" | "valider" | "contrat";
-type Annonce = { texte: string; erreur?: boolean; actualiser?: boolean; focus?: boolean };
+type Annonce = { texte: string; erreur?: boolean; actualiser?: boolean; focus?: boolean; scene?: SceneAnnonce; numero?: number };
 
 const MISSIONS = "/dashboard/entreprises/missions";
 const BOUTON_PLEIN =
@@ -137,6 +138,8 @@ export function PageRecrutes({ missionId }: { missionId: string }) {
   }, [annonce]);
   // Après une action, le bouton d'origine a souvent disparu : le focus va à l'annonce
   const apresAction = useRef(false);
+  // Chaque annonce a son numéro : sa scène (lot A5) joue une fois, même si deux annonces se suivent
+  const numero = useRef(0);
 
   const liste = offres.data ?? [];
   const recrutes = liste.filter(estRecrute);
@@ -147,11 +150,11 @@ export function PageRecrutes({ missionId }: { missionId: string }) {
 
   const annoncer = (a: Annonce, deplacerFocus = true) => {
     apresAction.current = true;
-    setAnnonce({ ...a, focus: deplacerFocus });
+    setAnnonce({ ...a, focus: deplacerFocus, numero: ++numero.current });
   };
-  const terminer = (texte: string) => {
+  const terminer = (texte: string, scene?: SceneAnnonce) => {
     setDemande(null);
-    annoncer({ texte });
+    annoncer({ texte, scene });
     void offres.mutate();
   };
   const actualiser = () => void offres.mutate();
@@ -210,7 +213,11 @@ export function PageRecrutes({ missionId }: { missionId: string }) {
     try {
       if (action === "bloquer") {
         await api.post("/entreprise/payments/lock_funds", { offerId: offre.id });
-        terminer(`La récompense de ${nom} est bloquée.`);
+        const brut = montant(offre.application?.mission?.reward);
+        terminer(`La récompense de ${nom} est bloquée.`, {
+          type: "sequestre",
+          detail: brut > 0 ? `${formaterFcfa(brut)} sous séquestre jusqu'à la validation du travail.` : undefined,
+        });
       } else {
         await api.post(`/mission-offers/${offre.id}/update-status`, { status: "rejected_after_onboarding" });
         terminer(`${nom} n'est pas retenu.${estGarantie(offre) ? " La récompense bloquée est revenue sur votre solde." : ""}`);
@@ -244,7 +251,7 @@ export function PageRecrutes({ missionId }: { missionId: string }) {
       <div ref={zoneAnnonce} tabIndex={-1} role="status" className="focus:outline-none empty:hidden">
         {annonce && (
           <div className={`grid gap-2 rounded-lg border bg-white p-3 text-sm ${annonce.erreur ? "border-red-200 text-red-800" : "border-slate-200 text-emerald-800"}`}>
-            <p>{annonce.texte}</p>
+            {annonce.scene ? <SceneGuilde key={annonce.numero} scene={annonce.scene} texte={annonce.texte} /> : <p>{annonce.texte}</p>}
             {annonce.actualiser && (
               <button type="button" onClick={actualiser} className={`${BOUTON_CONTOUR} justify-self-start`}>
                 Actualiser

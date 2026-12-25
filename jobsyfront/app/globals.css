@@ -225,7 +225,7 @@
   from { opacity: 0; translate: 0 -12px; clip-path: inset(-40px 100% -40px -40px); }
   to { opacity: 1; translate: 0 0; clip-path: inset(-40px); }
 }
-/* Grands moments (lot A4) : on part de ces images, l'arrivée est l'apparence normale */
+/* Grands moments (lots A4 et A5) : on part de ces images, l'arrivée est l'apparence normale */
 @keyframes systeme-forge {
   0%, 30% { opacity: 0; scale: 1.3; filter: brightness(4); }
   60% { opacity: 1; scale: 1; filter: brightness(2.2); }
@@ -255,7 +255,8 @@
   100% { opacity: 0; scale: 0.02 0.02; rotate: 24deg; }
 }
 @keyframes systeme-montee { from { opacity: 0; translate: 0 26px; } 60% { opacity: 1; text-shadow: 0 0 16px currentColor; } }
-@keyframes systeme-goutte { 0% { opacity: 0; translate: 0 0; } 20% { opacity: 1; } 100% { opacity: 0; translate: 0 var(--chute, 60px); } }
+@keyframes systeme-goutte { 0% { opacity: 0; translate: 0 0; } 20% { opacity: 1; } 100% { opacity: 0; translate: var(--glisse, 0px) var(--chute, 60px); } }
+@keyframes systeme-emergence { from { opacity: 0; scale: 0.05; rotate: -18deg; } 70% { opacity: 1; scale: 1.1; rotate: 0deg; } }
 @keyframes systeme-quete { from { border-color: var(--color-systeme-lueur); opacity: 1; } 50% { border-color: var(--color-systeme-or); box-shadow: 0 0 18px var(--color-systeme-or); opacity: 1; } }
 @keyframes systeme-notification-sortie { to { opacity: 0; translate: 0 -8px; } }
 
@@ -381,6 +382,7 @@
   .systeme-aspiration { opacity: 0; }
   [data-scene] .systeme-aspiration { animation: systeme-aspiration 650ms cubic-bezier(0.55, 0, 0.9, 0.5) 100ms both; }
   [data-scene] .systeme-portail .systeme-coche path { animation-delay: 750ms; }
+  [data-scene] .systeme-emergence { animation: systeme-emergence 500ms var(--ease-systeme) 250ms both; }
 
   [data-scene] .systeme-montee { animation: systeme-montee 600ms var(--ease-systeme) both; }
   [data-scene] .systeme-remplissage { transition-delay: 300ms; }

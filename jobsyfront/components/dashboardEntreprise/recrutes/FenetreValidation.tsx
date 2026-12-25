@@ -7,6 +7,7 @@ import { BoutonSysteme, FenetreSysteme } from "@/components/systeme";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Alerte } from "@/components/dashboardCandidat/epreuve/Alerte";
 import { CLASSES_SAISIE } from "@/components/dashboardCandidat/commun/saisie";
+import type { SceneAnnonce } from "../guilde/SceneGuilde";
 import { COMMISSION, messageSuivi, montant, nomRecrute, verifierEvaluation, XP_VALIDATION, type ErreursEvaluation, type OffreRecrute } from "./regles";
 
 type Props = {
@@ -14,7 +15,7 @@ type Props = {
   ouvert: boolean;
   onFermer: () => void;
   cibleFocus: () => HTMLElement | null;
-  onTermine: (message: string) => void;
+  onTermine: (message: string, scene?: SceneAnnonce) => void;
   onActualiser: () => void;
 };
 
@@ -39,7 +40,7 @@ export function FenetreValidation({ offre, ouvert, onFermer, cibleFocus, onTermi
     setEnvoi(true);
     try {
       await api.post(`/mission-offers/${offre.id}/update-status`, { status: "validated", rating: note, recruiter_review: avis.trim() || null });
-      onTermine(`Travail validé : ${nom} est payé.`);
+      onTermine(`Travail validé : ${nom} est payé.`, { type: "versement", detail: net > 0 ? `${formaterFcfa(net)} versés, commission Jobsy déduite.` : undefined });
     } catch (err) {
       setErreur(messageSuivi(err, "La validation n'a pas pu aboutir. Réessayez dans quelques instants."));
       onActualiser();
