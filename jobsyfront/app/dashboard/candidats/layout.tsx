@@ -37,7 +37,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
                     {/* Sur téléphone, la marge du bas laisse la place à la barre de navigation */}
                     <ChangementDePage>
-                        <main id="contenu" tabIndex={-1} className="flex-1 overflow-y-auto p-4 md:p-2 pb-24 md:pb-8 no-scrollbar focus:outline-none">
+                        <main id="contenu" tabIndex={-1} className="flex-1 overflow-y-auto p-4 pb-24 md:pb-8 no-scrollbar focus:outline-none">
                             <div className="w-full mx-auto">
                                 {children}
                             </div>
