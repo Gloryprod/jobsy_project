@@ -145,7 +145,7 @@ export default function FinalExamQuestionsList({ params, onBack }: { params: Pro
         </div>
       ) : (
         /* LISTE DES QUESTIONS ENREGISTRÉES */
-        <div className="space-y-4">
+        <div className="systeme-cascade space-y-4">
           {questions.map((question, index) => (
             <div 
               key={question.id} 
@@ -202,6 +202,7 @@ export default function FinalExamQuestionsList({ params, onBack }: { params: Pro
               {/* ACTION : SUPPRESSION (ZONE DROITE) */}
               <button
                 disabled={deletingId === question.id}
+                aria-busy={deletingId === question.id || undefined}
                 onClick={() => handleDeleteQuestion(question.id)}
                 className="cursor-pointer p-2 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all border border-transparent hover:border-red-100 shrink-0 self-end md:self-start"
                 title="Supprimer la question"

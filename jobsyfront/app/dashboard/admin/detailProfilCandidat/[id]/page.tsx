@@ -490,7 +490,7 @@ export default function DetailProfil({ params }: { params: Promise<{ id: string 
     return (
       <div className="flex flex-col justify-center items-center min-h-[70vh] gap-4">
         <ThreeDots height="80" width="80" color="#000080" visible={true} />
-        <p className="text-slate-600 font-semibold text-sm animate-pulse">Chargement du profil candidat...</p>
+        <p className="text-slate-600 font-semibold text-sm">Chargement du profil candidat...</p>
       </div>
     );
   }
@@ -602,6 +602,7 @@ export default function DetailProfil({ params }: { params: Promise<{ id: string 
             <button
               onClick={handleValidate}
               disabled={validating}
+              aria-busy={validating || undefined}
               className="px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider bg-[#F0E68C] text-[#000080] hover:bg-[#ece27c] transition-colors border border-[#d4ca6a] disabled:opacity-60"
             >
             {validating ? 'Validation…' : 'Valider'}

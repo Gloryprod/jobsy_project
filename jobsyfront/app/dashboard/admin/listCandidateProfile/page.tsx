@@ -302,7 +302,7 @@ export default function ListCandidateProfile() {
                         <ThreeDots height="70" width="70" color="#000080" visible={true} />
                     </div>
                 ) : currentItems.length > 0 ? (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                    <div className="systeme-cascade grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                         {currentItems.map((candidat) => {
                             const uniqueCategories = Array.from(
                                 new Map(

@@ -506,6 +506,7 @@ export default function FinalExamQuestionForm({ courseId, initialData, onSuccess
         <button
           type="submit"
           disabled={loading}
+          aria-busy={loading || undefined}
           className="cursor-pointer w-full py-3.5 bg-[#000080] text-white rounded-2xl font-black text-xs uppercase tracking-widest shadow-lg hover:shadow-blue-900/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
         >
           <Save className="w-4 h-4" />

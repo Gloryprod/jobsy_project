@@ -174,7 +174,7 @@ export default function AdminExamSubmissionsList({
                 <th className="py-3.5 px-4 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
+            <tbody className="systeme-cascade divide-y divide-slate-100 text-xs text-slate-700">
               {filteredSubmissions.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="py-12 text-center text-slate-600 italic">

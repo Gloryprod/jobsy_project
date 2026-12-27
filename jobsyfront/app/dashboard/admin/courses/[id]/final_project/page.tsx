@@ -294,6 +294,7 @@ export default function ManageExamProject({ params, onBack }: { params: Promise<
               {/* Supprimer */}
               <button
                 disabled={deleting}
+                aria-busy={deleting || undefined}
                 onClick={handleDeleteProject}
                 className="cursor-pointer p-2 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all border border-transparent hover:border-red-100"
                 title="Supprimer le projet"

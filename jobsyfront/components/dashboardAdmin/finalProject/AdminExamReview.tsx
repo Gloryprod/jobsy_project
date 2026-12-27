@@ -190,6 +190,7 @@ export default function AdminExamReview({ project, session, onSuccess }: AdminEx
         <button
           type="submit"
           disabled={submitting}
+          aria-busy={submitting || undefined}
           className="cursor-pointer w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl font-black text-xs uppercase tracking-wider transition-all disabled:opacity-50"
         >
           {submitting ? "Enregistrement..." : "Enregistrer l'évaluation"}

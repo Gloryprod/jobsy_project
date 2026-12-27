@@ -110,7 +110,7 @@ export default function AdminWithdrawals() {
                 <th className="p-6 text-[10px] font-black uppercase text-slate-600 tracking-widest text-center">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-50">
+            <tbody className="systeme-cascade divide-y divide-slate-50">
               {currentItems?.map((wd : Withdrawals, index : number) => (
                 <tr key={wd.id} className="hover:bg-blue-50/30 transition-colors group">
                   <td className="p-4 font-bold text-slate-800">{index + 1}</td>

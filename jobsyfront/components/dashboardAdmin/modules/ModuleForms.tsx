@@ -666,6 +666,7 @@ export default function ModuleForm({ courseId, initialData }: ModuleFormProps) {
                 <button 
                     type="button" 
                     disabled={loading} // Désactive le clic pendant le chargement
+                    aria-busy={loading || undefined}
                     onClick={handleSubmit(onSubmit)}
                     className={`cursor-pointer w-full mt-8 py-3 px-5 text-white bg-[#000080] font-bold rounded-xl shadow-lg transition-all duration-200 transform flex items-center justify-center gap-3
                         ${loading 

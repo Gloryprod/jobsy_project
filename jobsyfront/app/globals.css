@@ -426,6 +426,18 @@
 ::view-transition-old(.systeme-dessus):only-child { display: block; animation: systeme-fondu-sortie 150ms ease-out both; }
 ::view-transition-new(.systeme-dessus):only-child { animation: systeme-fondu 250ms ease-out both; }
 
+/* ---------- Grammaire hors du kit (lot A6) : boutons et liens ordinaires, confirmations, administration ---------- */
+@layer components {
+  /* Appui : un bouton ou un lien hors du kit s'enfonce à peine et fonce un peu. Le kit garde sa propre réponse (.bouton-systeme),
+     et les utilitaires d'un élément (scale, filter) passent devant cette règle */
+  :is(button, a[href]):not(:disabled, .bouton-systeme):active { scale: 0.98; filter: brightness(0.94); }
+  button[aria-busy="true"] { cursor: wait; }
+}
+/* Confirmations SweetAlert2 : elles s'ouvrent et se ferment comme les fenêtres du Système. Hors couche, sinon la feuille de
+   SweetAlert2, ajoutée au chargement de la bibliothèque, passerait devant */
+.swal2-container .swal2-popup.swal2-show { animation: systeme-ouverture var(--duree-fenetre) var(--ease-systeme) both; }
+.swal2-container .swal2-popup.swal2-hide { animation: systeme-fermeture 180ms ease-in both; }
+
 /* Pages publiques : le fond reste sombre entre deux pages, au lieu d'un éclair blanc */
 body:has(main.bg-systeme-nuit) { background-color: var(--color-systeme-nuit); }
 
@@ -444,6 +456,9 @@ body:has(main.bg-systeme-nuit) { background-color: var(--color-systeme-nuit); }
   ::view-transition-new(.systeme-page) { animation-name: systeme-fondu; }
   ::view-transition-group(.systeme-principale) { animation: none; }
   [role="alert"] { animation: systeme-fondu var(--duree-etat) ease-out; }
+  :is(button, a[href]):not(:disabled, .bouton-systeme):active { scale: none; }
+  .swal2-container .swal2-popup.swal2-show { animation: systeme-fondu 150ms ease-out both; }
+  .swal2-container .swal2-popup.swal2-hide { animation: systeme-fondu-sortie 150ms ease-in both; }
 }
 
 /* Contraste élevé de Windows : les cases reprennent leur dessin natif */

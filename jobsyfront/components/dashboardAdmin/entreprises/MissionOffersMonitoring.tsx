@@ -148,7 +148,7 @@ export default function MissionOffersMonitoring({ applications }: MissionOffersM
               <th className="p-4 text-[10px] font-black uppercase text-slate-600">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-50">
+          <tbody className="systeme-cascade divide-y divide-slate-50">
             {applications.map((application) => {
               const offer = application.mission_offers;
               const nom = `${application.candidat.user.nom} ${application.candidat.user.prenom}`;
