@@ -11,6 +11,7 @@ import {
 import { RANGS_PAR_DEFAUT, formaterXp, progressionVersRangSuivant } from "@/lib/progression";
 import { ExempleInvitation } from "./ExempleInvitation";
 import { ExempleGrammaire } from "./ExempleGrammaire";
+import { ExempleMoments } from "./ExempleMoments";
 import { ExempleMouvement } from "./ExempleMouvement";
 
 export const metadata: Metadata = {
@@ -171,6 +172,13 @@ export default function KitSystemePage() {
           description="Les quatre durées du mouvement (plans/pending/animations.md) et les sons du Système, coupés par défaut. Avec « réduire les animations », les barres se remplissent sans transition."
         >
           <ExempleMouvement />
+        </Section>
+
+        <Section
+          titre="Grands moments"
+          description="Les briques des scènes du candidat (lot A4) : chacune dure 1,2 s au plus, et un toucher, un clic ou Échap passe à l'état final. Avec « réduire les animations », l'état final s'affiche directement."
+        >
+          <ExempleMoments />
         </Section>
 
         <Section

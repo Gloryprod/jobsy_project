@@ -4,7 +4,7 @@ import { creerPreference } from "./preference";
  * Le son du Système (D54, plans/pending/animations.md) : des sons courts synthétisés par Web Audio, sans aucun fichier.
  * Coupé par défaut ; le choix est gardé sur l'appareil. Le navigateur n'autorise le son qu'après un geste du visiteur.
  */
-export type NomSon = "fenetre" | "portail" | "recompense" | "rang" | "erreur" | "sceau";
+export type NomSon = "fenetre" | "portail" | "recompense" | "rang" | "erreur" | "sceau" | "accord" | "carillon" | "versement" | "clic";
 
 const preference = creerPreference("jobsy-son");
 export const sonActif = preference.lire;
@@ -97,13 +97,29 @@ const SONS: Record<NomSon, (ctx: AudioContext, t: number) => void> = {
     ton(ctx, t, { frequence: 150, vers: 55, duree: 0.25, volume: 0.12 });
     souffle(ctx, t, { duree: 0.06, de: 3000, vers: 1500, volume: 0.04 });
   },
+  // Rang de départ, révision réussie : un accord qui monte et reste ouvert
+  accord: (ctx, t) =>
+    [392, 523.25, 659.25].forEach((frequence, i) => ton(ctx, t, { frequence, debut: i * 0.12, duree: 1 - i * 0.12, forme: "triangle", volume: 0.035 })),
+  // Invitation acceptée : deux notes de carillon
+  carillon: (ctx, t) => [1318.5, 1568].forEach((frequence, i) => ton(ctx, t, { frequence, debut: i * 0.09, duree: 0.6, volume: 0.035 })),
+  // Récompense versée : le carillon de la récompense, deux octaves plus bas
+  versement: (ctx, t) =>
+    [261.6, 329.6, 392].forEach((frequence, i) => ton(ctx, t, { frequence, debut: 0.3 + i * 0.09, duree: 0.9, forme: "triangle", volume: 0.055 })),
+  // Quête accomplie : un clic
+  clic: (ctx, t) => ton(ctx, t, { frequence: 1760, vers: 1174.7, duree: 0.05, forme: "triangle", volume: 0.04 }),
 };
+
+/** Au-delà de ce retard, un son n'a plus de rapport avec ce qui l'a demandé */
+const RETARD_MAX = 300;
 
 /** Joue un son du Système, seulement si le visiteur l'a activé. */
 export function jouer(nom: NomSon) {
   if (!sonActif()) return;
   const ctx = obtenirContexte();
   if (!ctx) return;
-  if (ctx.state === "suspended") void ctx.resume();
-  SONS[nom](ctx, ctx.currentTime + 0.01);
+  // Sans geste depuis le chargement de la page, le navigateur suspend le son : il attendrait le prochain clic pour partir
+  const demande = performance.now();
+  void ctx.resume().then(() => {
+    if (performance.now() - demande < RETARD_MAX) SONS[nom](ctx, ctx.currentTime + 0.01);
+  });
 }

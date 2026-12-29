@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { cn } from "@/lib/utils";
 
 export type TonSysteme = "info" | "recompense" | "alerte";
@@ -14,6 +14,9 @@ type Props = {
   balayage?: boolean;
   className?: string;
   children?: ReactNode;
+  /** Conteneur d'un grand moment (useScene) */
+  ref?: Ref<HTMLDivElement>;
+  "data-scene"?: boolean;
 };
 
 /**
@@ -28,11 +31,13 @@ export function FenetreSysteme({
   balayage = true,
   className,
   children,
+  ref,
+  "data-scene": scene,
 }: Props) {
   const Titre = `h${niveauTitre}` as "h1" | "h2" | "h3" | "h4";
 
   return (
-    <div data-ton={ton} className={cn("systeme-fenetre grid content-start gap-3.5 p-5 font-lisible", className)}>
+    <div ref={ref} data-ton={ton} data-scene={scene || undefined} className={cn("systeme-fenetre grid content-start gap-3.5 p-5 font-lisible", className)}>
       {balayage && (
         <span
           aria-hidden="true"

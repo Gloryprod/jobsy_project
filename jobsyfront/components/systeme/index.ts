@@ -10,3 +10,10 @@ export { BoutonSon } from "./BoutonSon";
 export { NotificationsSysteme } from "./NotificationsSysteme";
 export { FiltresSysteme } from "./FiltresSysteme";
 export { ChiffreSysteme } from "./ChiffreSysteme";
+// Grands moments (lot A4)
+export { useScene } from "./useScene";
+export { AnnonceScene } from "./AnnonceScene";
+export { SceauSysteme } from "./SceauSysteme";
+export { SceauPose } from "./SceauPose";
+export { Coche } from "./Coche";
+export { PortailMini } from "./PortailMini";

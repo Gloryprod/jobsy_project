@@ -23,20 +23,33 @@ type Props = {
   /** ranks.code_hexa venant de l'API ; à défaut, la couleur du thème pour cette lettre. */
   couleur?: string | null;
   taille?: keyof typeof TAILLES;
+  /** Dans une scène ([data-scene]) : des traits convergent et forgent l'emblème, puis la lettre s'allume. */
+  forge?: boolean;
   className?: string;
 };
 
+/** Les six traits qui convergent vers les sommets de l'hexagone. Invisibles hors d'une scène. */
+function TraitsDeForge() {
+  return (
+    <svg aria-hidden="true" viewBox="-80 -80 160 160" className="systeme-forge-traits pointer-events-none absolute inset-[-30%] size-[160%]">
+      {[0, 60, 120, 180, 240, 300].map((angle) => (
+        <line key={angle} x1="0" y1="-78" x2="0" y2="-50" pathLength="1" transform={`rotate(${angle})`} stroke="var(--color-systeme-lueur)" strokeWidth="3" strokeLinecap="round" />
+      ))}
+    </svg>
+  );
+}
+
 /** Emblème hexagonal du rang : bord à la couleur du rang, lettre blanche sur la nuit du Système. */
-export function EmblemeRang({ rang, couleur, taille = "md", className }: Props) {
+export function EmblemeRang({ rang, couleur, taille = "md", forge = false, className }: Props) {
   const lettre = (rang || "E").trim().toUpperCase().slice(0, 1);
   // Seule une couleur hexadécimale est acceptée dans le style en ligne
   const fond = couleur && /^#[0-9a-f]{3,8}$/i.test(couleur) ? couleur : COULEURS_PAR_RANG[lettre] ?? COULEURS_PAR_RANG.E;
 
-  return (
+  const embleme = (
     <span
       role="img"
       aria-label={`Rang ${lettre}`}
-      className={cn("grid aspect-[1/1.1] shrink-0 place-items-center", HEXAGONE, TAILLES[taille], className)}
+      className={cn("grid aspect-[1/1.1] shrink-0 place-items-center", HEXAGONE, TAILLES[taille], forge && "systeme-forge", className)}
       style={{ backgroundColor: fond }}
     >
       <span
@@ -45,6 +58,14 @@ export function EmblemeRang({ rang, couleur, taille = "md", className }: Props) 
       >
         {lettre}
       </span>
+    </span>
+  );
+
+  if (!forge) return embleme;
+  return (
+    <span className="relative inline-grid shrink-0">
+      {embleme}
+      <TraitsDeForge />
     </span>
   );
 }

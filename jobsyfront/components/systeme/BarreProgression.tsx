@@ -7,15 +7,18 @@ type Props = {
   valeur: number;
   min?: number;
   max: number;
+  /** Valeur d'où la barre part quand elle apparaît (zéro par défaut) : l'état d'avant, dans une scène. */
+  depuis?: number;
   /** Texte affiché à droite, par exemple « 460 / 800 XP ». */
   detail?: string;
   className?: string;
 };
 
-export function BarreProgression({ libelle, valeur, min = 0, max, detail, className }: Props) {
+export function BarreProgression({ libelle, valeur, min = 0, max, depuis, detail, className }: Props) {
   const etendue = max - min;
   const borne = Math.min(max, Math.max(min, valeur));
   const ratio = etendue > 0 ? (borne - min) / etendue : 1;
+  const depart = depuis !== undefined && etendue > 0 ? (Math.min(borne, Math.max(min, depuis)) - min) / etendue : 0;
 
   return (
     <div className={cn("grid gap-1.5", className)}>
@@ -36,7 +39,7 @@ export function BarreProgression({ libelle, valeur, min = 0, max, detail, classN
             translate plutôt que width : l'animation ne recalcule pas la mise en page */}
         <div
           className="systeme-remplissage relative h-full w-full bg-[linear-gradient(90deg,var(--color-systeme-lueur),#B5F0FF)] shadow-[0_0_12px_var(--color-systeme-lueur)]"
-          style={{ "--ratio": ratio } as CSSProperties}
+          style={{ "--ratio": ratio, "--depart": depart } as CSSProperties}
         >
           {ratio > 0 && <span aria-hidden="true" className="absolute inset-y-0 right-0 w-2 bg-white shadow-[0_0_10px_4px_#fff]" />}
         </div>

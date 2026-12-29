@@ -1,10 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import useSWR from "swr";
 import api from "@/lib/api";
 import { formaterFcfa } from "@/lib/formats";
-import { BoutonSysteme, ChiffreSysteme, FenetreSysteme, LignesValeurs } from "@/components/systeme";
+import { useUser } from "@/context/UserProvider";
+import { useNouveautes } from "@/hooks/useNouveautes";
+import { AnnonceScene, BoutonSysteme, ChiffreSysteme, FenetreSysteme, LignesValeurs, SceauSysteme, useScene } from "@/components/systeme";
 import { CarteDossier } from "../statut/ElementsDossier";
 import { FenetreRetrait } from "./FenetreRetrait";
 import { Jetons } from "./Jetons";
@@ -22,6 +24,15 @@ export function Tresor() {
   const bouton = useRef<HTMLButtonElement>(null);
 
   const c = coffre.data;
+  const { user } = useUser();
+  const recompenses = useMemo(
+    () => c?.transactions.filter((op) => op.type === "transfer" && op.status === "completed").map((op) => ({ id: op.id, date: op.created_at, op })),
+    [c],
+  );
+  // Grand moment (lot A4) : le sceau du séquestre se brise et la récompense coule dans le solde
+  const versees = useNouveautes("recompenses", user?.candidat?.id, recompenses);
+  const montantVerse = versees.reduce((total, { op }) => total + op.amount, 0);
+  const [ref, enScene] = useScene<HTMLDivElement>(versees.length > 0, "versement");
   const peutRetirer = !!c && c.balance_available >= RETRAIT_MINIMUM;
 
   let fenetre;
@@ -42,10 +53,29 @@ export function Tresor() {
     );
   } else {
     fenetre = (
-      <FenetreSysteme etiquette="Trésor" titre="Ton Trésor" niveauTitre={2} ton="recompense">
+      <FenetreSysteme ref={ref} data-scene={enScene} etiquette="Trésor" titre="Ton Trésor" niveauTitre={2} ton="recompense">
+        {versees.length > 0 && (
+          <div className="relative flex items-center gap-4 rounded-[3px] border border-systeme-or/40 bg-systeme-nuit/60 p-3.5">
+            <AnnonceScene texte={`Récompense versée : ${formaterFcfa(montantVerse)}.`} />
+            <SceauSysteme brise />
+            <div className="min-w-0">
+              <p className="font-systeme text-lg font-bold text-systeme-or">
+                Récompense versée : <span className="whitespace-nowrap">{formaterFcfa(montantVerse)}</span>
+              </p>
+              <p className="text-sm break-words text-systeme-attenue">
+                {versees.map(({ op }) => missionDe(op)).filter(Boolean).join(", ") || "Mission validée"}
+              </p>
+            </div>
+            <span aria-hidden="true" className="pointer-events-none absolute right-6 bottom-0 flex gap-2.5">
+              {[0, 1, 2, 3].map((i) => (
+                <span key={i} className="systeme-goutte size-2 rounded-full bg-systeme-or shadow-[0_0_10px_var(--color-systeme-or)]" />
+              ))}
+            </span>
+          </div>
+        )}
         <LignesValeurs
           lignes={[
-            { libelle: "Disponible", valeur: <ChiffreSysteme valeur={c.balance_available} format={(n) => formaterFcfa(n) ?? ""} />, ton: "or" },
+            { libelle: "Disponible", valeur: <ChiffreSysteme key={enScene ? "scene" : "repos"} valeur={c.balance_available} depuis={enScene ? Math.max(0, c.balance_available - montantVerse) : undefined} delai={enScene ? 450 : 0} format={(n) => formaterFcfa(n) ?? ""} />, ton: "or" },
             { libelle: "Scellé", valeur: formaterFcfa(c.balance_pending) },
             { libelle: "Total gagné", valeur: formaterFcfa(c.total_earned) },
           ]}

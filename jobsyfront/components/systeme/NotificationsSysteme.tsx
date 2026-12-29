@@ -6,6 +6,7 @@ import { TriangleAlert } from "lucide-react";
 import { ToastBar, Toaster, type Toast } from "react-hot-toast";
 import { useMouvementReduit } from "@/lib/mouvement";
 import { jouer } from "@/lib/son";
+import { Coche } from "./Coche";
 
 const OPTIONS = { duration: 6000 };
 
@@ -61,9 +62,7 @@ function NotificationSysteme({ t, reduit }: { t: Toast; reduit: boolean }) {
       {({ icon, message }) => (
         <>
           {t.type === "success" ? (
-            <svg viewBox="0 0 24 24" aria-hidden="true" className="systeme-coche size-5 shrink-0 text-systeme-or">
-              <path d="M5 12.5l4.5 4.5L19 7.5" pathLength={1} fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <Coche />
           ) : t.type === "error" ? (
             <TriangleAlert aria-hidden="true" className="size-5 shrink-0 text-systeme-alerte" />
           ) : (

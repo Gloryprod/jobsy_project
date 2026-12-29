@@ -17,6 +17,10 @@ export type Quete = {
 
 export const NOMBRE_MAX_QUETES = 3;
 
+/** Le CV a été lu : l'analyse a donné un domaine ou des compétences. */
+export const cvAnalyse = (profil: Pick<ProfilCandidat, "domaine_competence" | "skills">) =>
+  !!profil.domaine_competence || (profil.skills?.length ?? 0) > 0;
+
 const lienFormation = (inscription: Inscription) => `/dashboard/candidats/formations/${inscription.course?.id ?? inscription.course_id}/workspace`;
 
 function estFutur(date: string | null | undefined, maintenant: number): boolean {
@@ -65,19 +69,39 @@ export function offreEnAttente(candidature: Candidature, maintenant: number): bo
   );
 }
 
-export function quetesDuJour({
-  profil,
-  candidatures = [],
-  inscriptions = [],
-  propositions = [],
-  maintenant,
-}: {
+export type DonneesQuetes = {
   profil: ProfilCandidat | null | undefined;
   candidatures?: Candidature[];
   inscriptions?: Inscription[];
   propositions?: Proposition[];
-  maintenant: number;
-}): Quete[] {
+};
+
+/**
+ * Une quête affichée à la visite précédente est-elle vraiment faite, d'après les données ?
+ * Une offre expirée ou une mission retirée disparaît sans être comptée comme accomplie.
+ */
+export function queteAccomplie(id: string, { profil, candidatures = [], inscriptions = [], propositions = [] }: DonneesQuetes): boolean {
+  const [type, reste] = id.split("-");
+  const numero = Number(reste);
+  switch (type) {
+    case "offre":
+      return candidatures.some((c) => c.mission_offers?.id === numero && !!c.mission_offers.accepted_at);
+    case "invitation":
+      return propositions.some((p) => p.id === numero && (p.status === "accepted" || p.status === "declined"));
+    case "examen":
+      return inscriptions.some((i) => i.id === numero && i.status === "certified");
+    case "brouillon":
+      return candidatures.some((c) => c.id === numero && c.status !== "draft");
+    case "formation":
+      return inscriptions.some((i) => i.id === numero && (i.status === "evaluation_ready" || i.status === "certified"));
+    case "profil":
+      return !!profil && cvAnalyse(profil);
+    default:
+      return false;
+  }
+}
+
+export function quetesDuJour({ profil, candidatures = [], inscriptions = [], propositions = [], maintenant }: DonneesQuetes & { maintenant: number }): Quete[] {
   const quetes: Quete[] = [];
 
   // 1. Offres à confirmer, la plus urgente d'abord
@@ -158,7 +182,7 @@ export function quetesDuJour({
     });
 
   // 6. Profil sans compétences : le CV n'a pas encore été lu
-  if (profil && !profil.domaine_competence && (profil.skills?.length ?? 0) === 0) {
+  if (profil && !cvAnalyse(profil)) {
     quetes.push({
       id: "profil-cv",
       titre: "Dépose ton CV pour évaluer ton rang",

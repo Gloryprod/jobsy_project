@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import useSWR, { mutate } from "swr";
 import api from "@/lib/api";
 import { messageErreur } from "@/lib/erreurs";
-import { BoutonSysteme, FenetreSysteme, LienSysteme } from "@/components/systeme";
+import { BarreProgression, BoutonSysteme, ChiffreSysteme, FenetreSysteme, LienSysteme, useScene } from "@/components/systeme";
 import { Alerte } from "../epreuve/Alerte";
 
 type QuestionRevision = { id: number; question: string; options: string[]; plusieurs_reponses: boolean };
@@ -18,7 +18,16 @@ type EtatRevision = {
   reprise_gratuite: boolean;
   revision: RevisionEnCours | null;
 };
-type Resultat = { reussie: boolean; bonnes_reponses: number; total: number; seuil: number; vitalite: number; reprise_gratuite: boolean };
+type Resultat = {
+  reussie: boolean;
+  bonnes_reponses: number;
+  total: number;
+  seuil: number;
+  vitalite: number;
+  reprise_gratuite: boolean;
+  /** Vitalité d'avant la révision, pour la scène */
+  avant: number;
+};
 
 const lireEtat = (url: string): Promise<EtatRevision> => api.get(url).then((reponse) => reponse.data.data);
 const CLASSES_TITRE = "font-systeme text-xl leading-tight font-bold text-balance text-systeme-texte focus:outline-none";
@@ -35,6 +44,8 @@ export function Revision() {
   const [erreur, setErreur] = useState<string | null>(null);
   const [envoi, setEnvoi] = useState(false);
   const titreRef = useRef<HTMLHeadingElement>(null);
+  // Grand moment (lot A4) : la vitalité remonte et sa barre se remplit
+  const [ref, enScene] = useScene<HTMLDivElement>(!!resultat?.reussie, "accord");
 
   // Une révision commencée lors d'une visite précédente reprend là où elle en était
   const enCours = revision ?? (resultat ? null : (etat.data?.revision ?? null));
@@ -73,7 +84,7 @@ export function Revision() {
     setErreur(null);
     try {
       const reponse = await api.post(`/candidat/revision/${enCours.id}/reponses`, { reponses });
-      setResultat(reponse.data.data);
+      setResultat({ ...reponse.data.data, avant: etat.data?.vitalite ?? 0 });
       setRevision(null);
       // Vitalité et solde ont changé : le QG, le Trésor et cette page se rechargent
       void Promise.allSettled([etat.mutate(), mutate("/candidat/profile-elements"), mutate("/candidat/jetons")]);
@@ -118,7 +129,7 @@ export function Revision() {
 
   if (resultat) {
     contenu = (
-      <FenetreSysteme etiquette="Révision" ton={resultat.reussie ? "recompense" : "alerte"} className="max-w-3xl">
+      <FenetreSysteme ref={ref} data-scene={enScene} etiquette="Révision" ton={resultat.reussie ? "recompense" : "alerte"} className="max-w-3xl">
         <h1 ref={titreRef} tabIndex={-1} className={CLASSES_TITRE}>
           {resultat.reussie ? "Révision réussie" : "Révision ratée"}
         </h1>
@@ -127,10 +138,15 @@ export function Revision() {
             {resultat.bonnes_reponses} bonne{resultat.bonnes_reponses > 1 ? "s" : ""} réponse{resultat.bonnes_reponses > 1 ? "s" : ""} sur{" "}
             {resultat.total}.
           </strong>{" "}
-          {resultat.reussie
-            ? `Ta vitalité remonte à ${resultat.vitalite}.`
-            : `Il en faut ${resultat.seuil} pour restaurer ta vitalité.`}
+          {resultat.reussie ? (
+            <>Ta vitalité remonte à {enScene ? <ChiffreSysteme valeur={resultat.vitalite} depuis={resultat.avant} delai={300} /> : resultat.vitalite}.</>
+          ) : (
+            `Il en faut ${resultat.seuil} pour restaurer ta vitalité.`
+          )}
         </p>
+        {resultat.reussie && (
+          <BarreProgression libelle="Vitalité" valeur={resultat.vitalite} max={100} depuis={resultat.avant} detail={`${resultat.vitalite} / 100`} />
+        )}
         {!resultat.reussie && (
           <p className="text-systeme-attenue">
             {resultat.reprise_gratuite

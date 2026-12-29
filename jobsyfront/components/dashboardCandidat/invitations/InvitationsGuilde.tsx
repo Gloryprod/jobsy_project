@@ -7,7 +7,7 @@ import { ArrowLeft } from "lucide-react";
 import api from "@/lib/api";
 import { messageErreur, statutErreur } from "@/lib/erreurs";
 import { useUser } from "@/context/UserProvider";
-import { BoutonSysteme, FenetreSysteme, LienSysteme, MessageSysteme, useMaintenant, type TonSysteme } from "@/components/systeme";
+import { BoutonSysteme, FenetreSysteme, LienSysteme, MessageSysteme, SceauPose, useMaintenant, type TonSysteme } from "@/components/systeme";
 import { ConfirmationRefus } from "../commun/ConfirmationRefus";
 import { CarteRealite } from "../qg/CarteRealite";
 import { invitationEnAttente } from "../qg/quetes";
@@ -16,7 +16,7 @@ import { InvitationEnAttente, InvitationRepondue } from "./CarteInvitation";
 
 const lireDonnees = (url: string) => api.get(url).then((reponse) => reponse.data.data);
 
-type Annonce = { ton: TonSysteme; titre: string; texte: ReactNode; lien?: { href: string; libelle: string } };
+type Annonce = { ton: TonSysteme; scellee?: boolean; titre: string; texte: ReactNode; lien?: { href: string; libelle: string } };
 
 const DEJA_TRAITEE: Annonce = {
   ton: "info",
@@ -71,6 +71,7 @@ export function InvitationsGuilde() {
       await api.post(`/candidat/proposals/${proposition.id}/accept`);
       setAnnonce({
         ton: "recompense",
+        scellee: true,
         titre: "Invitation acceptée",
         texte: `${entreprise} prépare maintenant ton offre de mission : date, lieu de rendez-vous et instructions. Elle t'arrivera par e-mail et dans tes notifications, avec un délai pour la confirmer.`,
         lien: { href: "/dashboard/candidats/notifications", libelle: "Voir mes notifications" },
@@ -194,7 +195,11 @@ export function InvitationsGuilde() {
               ) : undefined
             }
           >
-            <p>{annonce.texte}</p>
+            {/* Grand moment (lot A4) : l'invitation se scelle en or */}
+            <div className="flex items-center gap-4">
+              {annonce.scellee && <SceauPose son="carillon" />}
+              <p>{annonce.texte}</p>
+            </div>
           </MessageSysteme>
         )}
       </div>
