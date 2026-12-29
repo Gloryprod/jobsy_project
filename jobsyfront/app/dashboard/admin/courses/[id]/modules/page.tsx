@@ -114,7 +114,7 @@ export default function ModulesPage({ params }: { params: Promise<{ id: string }
     }
 
     return(
-        <div className="min-h-screen relative p-4 md:p-2 bg-gray-100">
+        <div className="min-h-screen relative p-4 bg-gray-100">
             <div className="">
                 <div className="mb-6">
                     <PageInfo pageName="Formations" pageLink={pageLink} />

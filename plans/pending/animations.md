@@ -112,6 +112,14 @@ Les couleurs viennent de `RANGS_PAR_DEFAUT` (`lib/progression.ts`), donc des don
 - flowbite impose aussi, en `!important`, le fond et le contour d'une case cochée (`currentColor`). Les cases du Système passent donc leur couleur par `color`.
 - La vraie correction (retirer l'import ou le limiter au thème) touche tout le site : lot à part, avec régression complète et captures de chaque écran.
 
+**Réglé le 27/12/2026** (branche `fix/front-flowbite-couches`) :
+- Cause exacte : `flowbite.min.css` est déjà compilé par Tailwind 4, avec ses propres couches `theme`, `base` et `utilities`. Importé après Tailwind, son bloc d'utilitaires suivait celui du site. Ses classes de base passaient donc devant les variantes, et aussi devant des réglages plus fins : le `p-4` de flowbite annulait le `pb-24` de l'espace candidat (contenu sous la barre du téléphone) et le `pr-12` du champ de mot de passe (texte sous l'icône).
+- Correction : `globals.css` importe Tailwind en trois parties (thème, base, utilitaires) et place flowbite avant les utilitaires du site. Le thème et la base de flowbite gardent leur place.
+- Ce qui n'avait jamais été visible ne change pas : la police par défaut et les arrondis de flowbite restent (les réglages shadcn correspondants sont retirés de `@theme inline`), et les `md:p-2` des espaces candidat et administration sont retirés.
+- Vérification : relevé des styles calculés de 30 écrans à 375, 768, 1 024 et 1 440 px, avant et après. Seuls changent les effets voulus ; aucune couleur, police ou arrondi ne bouge. Vérificateur `flowbite` dans la régression.
+- `import 'flowbite'` de `app/layout.tsx` : il ne part pas dans le navigateur (composant serveur) et n'a aucun effet. Il peut être retiré plus tard.
+- Les contournements des lots A1 et A2 (`max-lg:`, `[display:none]`, `[display:contents]`, couleur des cases par `color`) restent : ils ne gênent pas.
+
 ## La grammaire des actions (lot A2, dans le kit du Système)
 
 Les écrans refaits utilisent le kit (`components/systeme/`) : en animant le kit, on anime tout le site d'un coup.
