@@ -2,6 +2,7 @@
 import { useState } from "react";
 import Header from "@/components/dashboardEntreprise/layout/Header";
 import Navigation from "@/components/dashboardEntreprise/layout/Navigation";
+import { ChangementDePage } from "@/components/systeme/ChangementDePage";
 import { UserProvider } from "@/context/UserProvider";
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
@@ -40,11 +41,13 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                         </div>
 
                         {/* Contenu principal */}
-                        <main id="contenu" tabIndex={-1} className="flex-1 overflow-y-auto p-4 md:p-8 no-scrollbar focus:outline-none">
-                            <div className="w-full mx-auto">
-                                {children}
-                            </div>
-                        </main>
+                        <ChangementDePage>
+                            <main id="contenu" tabIndex={-1} className="flex-1 overflow-y-auto p-4 md:p-8 no-scrollbar focus:outline-none">
+                                <div className="w-full mx-auto">
+                                    {children}
+                                </div>
+                            </main>
+                        </ChangementDePage>
                     </div>
 
                 </div>  

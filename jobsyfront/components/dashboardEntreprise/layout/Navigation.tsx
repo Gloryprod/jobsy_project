@@ -4,6 +4,7 @@ import { LogOut, User, Archive, LayoutDashboard, ClipboardCheck, ChevronLeft, Ch
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLogout } from "@/lib/logout";
+import { useIndicateur } from "@/components/systeme/useIndicateur";
 
 /** Une page de la navigation. Avec `prefixe`, elle reste annoncée sur ses sous-pages ; sinon, seulement à son adresse exacte. */
 export type PageEspace = { id: string; name: string; icon: LucideIcon; href: string; prefixe?: string };
@@ -42,6 +43,7 @@ interface NavigationProps {
 export function NavigationEspace({ isCollapsed, setIsCollapsed, sections, libelle }: NavigationProps & { sections: SectionEspace[]; libelle: string }) {
     const { handleLogout } = useLogout();
     const pathname = usePathname();
+    const [liste, indicateur] = useIndicateur<HTMLDivElement>("[aria-current=page]", `${pathname} ${isCollapsed}`);
 
     return (
         <nav aria-label={libelle} className="flex flex-col h-full justify-between p-4 w-full font-lisible">
@@ -57,7 +59,15 @@ export function NavigationEspace({ isCollapsed, setIsCollapsed, sections, libell
                 </button>
             </div>
 
-            <div className="overflow-y-auto no-scrollbar flex-1 pr-1 space-y-6">
+            <div ref={liste} className="relative overflow-y-auto no-scrollbar flex-1 pr-1 space-y-6">
+                {/* L'indicateur glisse vers la page en cours (lot A3) */}
+                {indicateur && (
+                    <span
+                        aria-hidden="true"
+                        style={indicateur}
+                        className="absolute top-0 left-0 rounded-xl bg-[#F0E68C] transition-[translate] duration-(--duree-etat) ease-systeme motion-reduce:transition-none"
+                    />
+                )}
                 {sections.map((section) => (
                     <div key={section.title} className="space-y-1.5">
                         {!isCollapsed && (
@@ -72,9 +82,9 @@ export function NavigationEspace({ isCollapsed, setIsCollapsed, sections, libell
                                             href={item.href}
                                             aria-current={isActive ? "page" : undefined}
                                             title={isCollapsed ? item.name : undefined}
-                                            className={`flex min-h-11 items-center text-sm font-semibold rounded-xl ${FOCUS} ${
+                                            className={`relative flex min-h-11 items-center text-sm font-semibold rounded-xl transition-colors duration-(--duree-etat) ${FOCUS} ${
                                                 isCollapsed ? "justify-center p-2.5" : "px-3 gap-3"
-                                            } ${isActive ? "bg-[#F0E68C] text-black" : "text-white hover:bg-white/10"}`}
+                                            } ${isActive ? `text-black ${indicateur ? "" : "bg-[#F0E68C]"}` : "text-white hover:bg-white/10"}`}
                                         >
                                             <item.icon aria-hidden="true" className="w-4 h-4 shrink-0" />
                                             <span className={isCollapsed ? "sr-only" : "whitespace-nowrap"}>{item.name}</span>

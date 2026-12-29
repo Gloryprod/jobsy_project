@@ -1,6 +1,6 @@
 # Plan : le Système s'anime
 
-Statut : validé par le porteur le 13/12/2026. A0 et A1 faits sur `feat/front-portail`, A2 sur `feat/front-grammaire` (17/12/2026).
+Statut : validé par le porteur le 13/12/2026. A0 et A1 faits sur `feat/front-portail`, A2 sur `feat/front-grammaire` (17/12/2026), A3 sur `feat/front-changements-page` (19/12/2026).
 
 Front concerné : `jobsyfront/` (Next.js 16, React 19.2, Tailwind 4, framer-motion déjà installé). Aucun changement d'API.
 
@@ -151,6 +151,20 @@ Les écrans refaits utilisent le kit (`components/systeme/`) : en animant le kit
 - **View Transitions**, prises en charge par React 19.2 et Next.js 16. L'ancienne page sort en 150 ms, la nouvelle entre en 250 ms. La fenêtre principale garde sa place d'une page à l'autre.
 - **Indicateur de l'entrée active** : il glisse dans la barre du bas sur téléphone et dans la barre latérale sur ordinateur.
 - Un navigateur sans View Transitions change de page comme aujourd'hui.
+
+### Fait au lot A3 (19/12/2026)
+
+- **Aucun réglage, aucune dépendance** : Next.js 16.4 fournit `ViewTransition` de React. Deux composants dans `components/systeme/ChangementDePage.tsx` :
+  - `ChangementDePage` entoure la zone principale (`main`) : espaces candidat et entreprise, accueil, pages publiques, connexion et inscription ;
+  - `FenetrePrincipale` entoure la fenêtre de tête des pages publiques, de connexion et d'inscription : elle glisse de son ancienne place à la nouvelle en 320 ms.
+- **Espaces connectés** : la zone de contenu garde sa place, l'en-tête et les barres ne bougent pas. Leurs fenêtres du Système ne glissent pas d'une page à l'autre : elles n'existent qu'une fois les données reçues, après le changement de page.
+- **Ce qui flotte au-dessus** (barre du bas, en-tête public, panneaux, fenêtres, menus, notifications, SweetAlert2) reste devant la page pendant le changement. Sans cela, la photo de la page les recouvrait pendant 250 ms.
+- **Indicateur** : `useIndicateur`, tiré de `FiltresSysteme`, place la pastille de la barre latérale (candidat, entreprise, administration) et le trait d'or de la barre du bas. Sur une page rangée dans « Plus », le trait va sur « Plus ».
+- **Administration** : l'indicateur seulement, pas de transition de page (D52).
+- **Fond des pages publiques** : il reste sombre entre deux pages. Il était blanc, d'où un éclair entre deux pages sombres.
+- **Mode réduit** : fondu seul, et l'indicateur change de place sans glisser.
+- **Limite de React** : le bouton « Précédent » du navigateur change de page sans animation.
+- `app/login/layout.tsx` ne sert plus à rien : il rend la page telle quelle. À supprimer avec l'accord du porteur.
 
 ## Les grands moments (lots A4 et A5)
 
