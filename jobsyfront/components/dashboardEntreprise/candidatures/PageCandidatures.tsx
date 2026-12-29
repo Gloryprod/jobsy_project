@@ -84,7 +84,7 @@ function CarteCandidature({ c, choisie, onChoix }: { c: CandidatureRecue; choisi
         )}
         {c.status === "pending" && (
           <label className="ml-auto inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold">
-            <input type="checkbox" checked={choisie} onChange={(e) => onChoix(e.target.checked)} className="size-4 accent-[#000080]" />
+            <input type="checkbox" checked={choisie} onChange={(e) => onChoix(e.target.checked)} className="size-4 case-systeme case-marine" />
             Retenir<span className="sr-only"> {nom}</span>
           </label>
         )}
@@ -239,7 +239,7 @@ export function PageCandidatures({ missionId }: { missionId: string }) {
                       key={f.valeur}
                       className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm has-checked:border-[#000080] has-checked:bg-blue-50 has-checked:font-bold"
                     >
-                      <input type="radio" name="filtre-candidatures" checked={filtre === f.valeur} onChange={() => setFiltre(f.valeur)} className="accent-[#000080]" />
+                      <input type="radio" name="filtre-candidatures" checked={filtre === f.valeur} onChange={() => setFiltre(f.valeur)} className="case-systeme case-marine" />
                       {f.libelle}
                     </label>
                   ))}
@@ -249,7 +249,7 @@ export function PageCandidatures({ missionId }: { missionId: string }) {
             {visibles.length === 0 ? (
               <p className="text-slate-600">Aucune candidature ne correspond à votre recherche.</p>
             ) : (
-              <ul className="grid gap-4 lg:grid-cols-2">
+              <ul className="systeme-cascade grid gap-4 lg:grid-cols-2">
                 {visibles.map((c) => (
                   <li key={c.id} className="grid">
                     <CarteCandidature c={c} choisie={choix.includes(c.id)} onChoix={(oui) => setChoix((s) => (oui ? [...s, c.id] : s.filter((id) => id !== c.id)))} />
@@ -272,7 +272,7 @@ export function PageCandidatures({ missionId }: { missionId: string }) {
         ) : !suggestions.data?.candidates?.length ? (
           <p className="text-slate-600">Aucun candidat ne correspond assez pour le moment.</p>
         ) : (
-          <ul className="grid gap-4 lg:grid-cols-2">
+          <ul className="systeme-cascade grid gap-4 lg:grid-cols-2">
             {suggestions.data.candidates.map((s) => (
               <li key={s.id} className="grid">
                 <CarteSuggestion

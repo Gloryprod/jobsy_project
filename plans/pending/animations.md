@@ -1,6 +1,6 @@
 # Plan : le Système s'anime
 
-Statut : proposé le 13/12/2026, **à valider par le porteur**. Aucun code n'est écrit avant cette validation.
+Statut : validé par le porteur le 13/12/2026. A0 et A1 faits sur `feat/front-portail`, A2 sur `feat/front-grammaire` (17/12/2026).
 
 Front concerné : `jobsyfront/` (Next.js 16, React 19.2, Tailwind 4, framer-motion déjà installé). Aucun changement d'API.
 
@@ -103,10 +103,13 @@ Les couleurs viennent de `RANGS_PAR_DEFAUT` (`lib/progression.ts`), donc des don
 
 ### Constat pendant A1 : flowbite écrase les variantes responsive
 
-`globals.css` importe `flowbite`, c'est-à-dire le CSS précompilé complet de flowbite 4.0.2 (`dist/flowbite.min.css`). Ses utilitaires (`items-end`, `px-4`, `text-4xl`, `grid-cols-2`, `w-full`…) arrivent **après** les variantes `sm:`, `md:` et `lg:` de Tailwind, dans la même couche : sur un élément qui porte les deux, la valeur mobile gagne aussi sur grand écran. Aucun fichier du front n'importe flowbite en JavaScript.
+`globals.css` importe `flowbite`, c'est-à-dire le CSS précompilé complet de flowbite 4.0.2 (`dist/flowbite.min.css`). Ses utilitaires (`items-end`, `px-4`, `text-4xl`, `grid-cols-2`, `w-full`…) arrivent **après** les variantes `sm:`, `md:` et `lg:` de Tailwind, dans la même couche : sur un élément qui porte les deux, la valeur mobile gagne aussi sur grand écran.
 
+- Correction du 17/12/2026 : `app/layout.tsx` importe aussi flowbite en JavaScript (`import 'flowbite'`), dans un composant serveur. Le lot flowbite devra vérifier ce que cet import envoie au navigateur.
 - Mesure du 16/12/2026 : 37 paires en conflit dans 18 fichiers. Exemples sur l'accueil : le titre reste en `text-4xl` au lieu de `sm:text-5xl`, et la grille des rangs garde 2 colonnes au lieu de 6 (`lg:grid-cols-6`).
 - A1 contourne pour son propre code avec `max-lg:` sur les valeurs mobiles.
+- Même cause au lot A2 : les classes `hidden` et `contents` de flowbite écrasent `motion-reduce:hidden` et `motion-reduce:inline`. A2 contourne avec `[display:none]` et `[display:contents]`.
+- flowbite impose aussi, en `!important`, le fond et le contour d'une case cochée (`currentColor`). Les cases du Système passent donc leur couleur par `color`.
 - La vraie correction (retirer l'import ou le limiter au thème) touche tout le site : lot à part, avec régression complète et captures de chaque écran.
 
 ## La grammaire des actions (lot A2, dans le kit du Système)
@@ -117,7 +120,7 @@ Les écrans refaits utilisent le kit (`components/systeme/`) : en animant le kit
 |---|---|---|---|
 | Appui sur un bouton ou un lien | Le bouton s'enfonce légèrement et sa lueur s'intensifie | 120 ms | Lueur seule |
 | Survol (ordinateur) | La lueur du contour monte. L'élément ne bouge pas, pour ne pas fuir sous la souris | 200 ms | Identique |
-| Envoi en cours | Un trait d'énergie court sur le contour du bouton, jusqu'à la réponse | Tant que l'envoi dure | Contour fixe et texte « Envoi… » |
+| Envoi en cours | Un trait d'énergie court sur le contour du bouton, jusqu'à la réponse | Tant que l'envoi dure | Contour fixe et texte « En cours… » |
 | Succès | Le contour passe à l'or, une coche se trace, le message du Système glisse depuis le haut | 400 ms | Couleur et coche, sans glissement |
 | Erreur | Le contour passe au rose et tremble deux fois de 4 px. Le focus va au message | 240 ms | Couleur seule |
 | Champ refusé | Le trait sous le champ se colore en rose, et le message apparaît en fondu | 200 ms | Identique |
@@ -129,6 +132,19 @@ Les écrans refaits utilisent le kit (`components/systeme/`) : en animant le kit
 | Barre de progression | Elle se remplit, avec une tête lumineuse | 600 ms | Remplissage direct |
 | Case cochée, choix | La coche se trace | 120 ms | Coche directe |
 | Chargement | Le squelette est parcouru d'un balayage lent, au lieu de clignoter | Tant que ça charge | Squelette fixe |
+
+### Fait au lot A2 (17/12/2026)
+
+- **Kit** : `BoutonSysteme` (appui, survol, envoi), `FiltresSysteme` (indicateur qui glisse), `ChiffreSysteme` (chiffre qui compte), `BarreProgression` (remplissage avec tête lumineuse), `NotificationsSysteme`, `CaseMenuSon`. Les classes `systeme-cascade`, `systeme-squelette` et `case-systeme` sont dans `globals.css`.
+- **Fenêtres et menus** : la grammaire est posée dans les primitives `components/ui/dialog.tsx`, `dropdown-menu.tsx` et `sheet.tsx`. L'administration en profite donc dès maintenant, sans son : seules les fenêtres qui contiennent une fenêtre du Système jouent le son. Les menus sont désormais non modaux par défaut : en mode modal, une confirmation SweetAlert2 ouverte depuis un menu de l'administration rétablissait en se fermant le masquage posé par le menu, et toute la page restait cachée aux lecteurs d'écran (trouvé par la régression 8d).
+- **Notifications** : un seul `Toaster`, dans `app/layout.tsx`. Avant, la racine et chaque espace avaient le leur : chaque notification existait deux fois dans la page et pouvait être annoncée deux fois. L'administration garde l'apparence d'origine jusqu'au lot A6.
+- **Succès** : l'or, la coche tracée et le glissement passent par la notification. Le bouton revient à son état normal.
+- **Erreur** : tout message `role="alert"` apparaît et tremble deux fois. Le déplacement du focus reste celui de chaque écran.
+- **Champ refusé** : trait rouge sous le champ (`CLASSES_SAISIE`) ; tout message d'id en `-erreur` apparaît en fondu.
+- **Chiffres** : le disponible du Trésor, les jetons et le solde de la guilde. L'XP et la vitalité comptent avec leurs scènes, aux lots A4 et A5.
+- **Listes** : les listes de cartes des espaces candidat et entreprise. **Squelettes** : ceux de l'espace candidat. **Cases et choix** : toutes les cases hors administration.
+- **Son du Système** : menu du compte (candidat, entreprise) et panneau « Plus » sur téléphone. Pas dans l'administration.
+- **Catalogue** `/systeme` : section « Grammaire des actions », à essayer en mode normal et en mode réduit.
 
 ## Changements de page (lot A3)
 

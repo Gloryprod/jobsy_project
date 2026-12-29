@@ -5,7 +5,7 @@ import useSWR from "swr";
 import { Search, X } from "lucide-react";
 import api from "@/lib/api";
 import { useUser } from "@/context/UserProvider";
-import { BoutonSysteme, FenetreSysteme, useMaintenant } from "@/components/systeme";
+import { BoutonSysteme, FenetreSysteme, FiltresSysteme, useMaintenant } from "@/components/systeme";
 import { formaterXp, progressionVersRangSuivant } from "@/lib/progression";
 import { statutCandidature } from "../qg/JournalQuetes";
 import { missionOuverte } from "../qg/quetes";
@@ -158,27 +158,14 @@ export function PortailsMissions() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {!ponctuellesSeulement &&
-              CONTRATS.map((option) => (
-                <button
-                  key={option.valeur}
-                  type="button"
-                  aria-pressed={contrat === option.valeur}
-                  onClick={() => setContrat(option.valeur)}
-                  className={`min-h-11 cursor-pointer rounded-full border px-4 text-sm font-bold transition-colors ${
-                    contrat === option.valeur ? "border-[#000080] bg-[#000080] text-white" : "border-slate-300 bg-white text-slate-700 hover:border-[#000080]"
-                  }`}
-                >
-                  {option.libelle}
-                </button>
-              ))}
+            {!ponctuellesSeulement && <FiltresSysteme options={CONTRATS} valeur={contrat} onChange={setContrat} />}
             <label htmlFor="seulement-ouverts" className="inline-flex min-h-11 cursor-pointer items-center gap-2 px-1 text-sm">
               <input
                 id="seulement-ouverts"
                 type="checkbox"
                 checked={seulementOuverts}
                 onChange={(e) => setSeulementOuverts(e.target.checked)}
-                className="size-4 accent-[#000080]"
+                className="size-4 case-systeme case-marine"
               />
               Seulement les missions ouvertes à mon rang
             </label>
@@ -211,7 +198,7 @@ export function PortailsMissions() {
             )}
           </div>
         ) : (
-          <div className="grid items-start gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="systeme-cascade grid items-start gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {affiches.map((p) => (
               <CartePortail
                 key={p.mission.id}
@@ -244,11 +231,11 @@ export function PortailsMissions() {
 function SquelettePortails() {
   return (
     <div className="grid gap-6 p-2 sm:p-4" aria-busy="true" aria-label="Chargement des missions">
-      <div className="h-10 w-48 animate-pulse rounded-lg bg-slate-200 motion-reduce:animate-none" />
-      <div className="h-32 max-w-3xl animate-pulse rounded-[4px] bg-systeme-panneau motion-reduce:animate-none" />
+      <div className="h-10 w-48 systeme-squelette rounded-lg bg-slate-200" />
+      <div className="h-32 max-w-3xl systeme-squelette rounded-[4px] bg-systeme-panneau" />
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="h-72 animate-pulse rounded-2xl bg-slate-200 motion-reduce:animate-none" />
+          <div key={i} className="h-72 systeme-squelette rounded-2xl bg-slate-200" />
         ))}
       </div>
     </div>

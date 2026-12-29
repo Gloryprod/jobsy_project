@@ -154,7 +154,7 @@ export function Inventaire() {
               ) : certificats.length === 0 ? (
                 <p className="text-slate-600">Termine une formation Jobsy pour obtenir ton premier certificat.</p>
               ) : (
-                <ul className="grid gap-2">
+                <ul className="systeme-cascade grid gap-2">
                   {certificats.map((certificat) => {
                     const date = formaterDateCertificat(certificat.certified_at);
                     const xp = Number(certificat.course?.reward_xp) || 0;
@@ -181,7 +181,7 @@ export function Inventaire() {
               ) : diplomes.length === 0 ? (
                 <p className="text-slate-600">Aucun diplôme dans ton dossier.</p>
               ) : (
-                <ul className="grid gap-2">
+                <ul className="systeme-cascade grid gap-2">
                   {diplomes.map((diplome) => (
                     <li key={diplome.id} className="grid gap-1 rounded-lg border border-slate-200 p-3">
                       <p className="font-semibold break-words text-slate-900">{diplome.intitule}</p>
@@ -203,7 +203,7 @@ export function Inventaire() {
               ) : externes.length === 0 ? (
                 <p className="text-slate-600">Aucune certification externe dans ton dossier.</p>
               ) : (
-                <ul className="grid gap-2">
+                <ul className="systeme-cascade grid gap-2">
                   {externes.map((formation) => (
                     <li key={formation.id} className="grid gap-1 rounded-lg border border-slate-200 p-3">
                       <p className="font-semibold break-words text-slate-900">{formation.titre}</p>

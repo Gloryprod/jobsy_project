@@ -215,7 +215,7 @@ export function InvitationsGuilde() {
             {enAttente.length === 0 ? (
               <p className="text-slate-600">Aucune invitation n&apos;attend ta réponse.</p>
             ) : (
-              <ul className="grid gap-5">
+              <ul className="systeme-cascade grid gap-5">
                 {enAttente.map((proposition) => (
                   <InvitationEnAttente
                     key={proposition.id}
@@ -233,7 +233,7 @@ export function InvitationsGuilde() {
 
           {repondues.length > 0 && (
             <CarteRealite titre="Déjà répondu">
-              <ul className="grid gap-3">
+              <ul className="systeme-cascade grid gap-3">
                 {repondues.map((proposition) => (
                   <InvitationRepondue
                     key={proposition.id}
@@ -274,9 +274,9 @@ export function InvitationsGuilde() {
 function SqueletteInvitations() {
   return (
     <div className="mx-auto grid max-w-3xl gap-6 p-2 sm:p-4" aria-busy="true" aria-label="Chargement des invitations">
-      <div className="h-6 w-40 animate-pulse rounded bg-slate-200 motion-reduce:animate-none" />
-      <div className="h-10 w-3/4 animate-pulse rounded bg-slate-200 motion-reduce:animate-none" />
-      <div className="h-64 animate-pulse rounded-[4px] bg-systeme-panneau motion-reduce:animate-none" />
+      <div className="h-6 w-40 systeme-squelette rounded bg-slate-200" />
+      <div className="h-10 w-3/4 systeme-squelette rounded bg-slate-200" />
+      <div className="h-64 systeme-squelette rounded-[4px] bg-systeme-panneau" />
     </div>
   );
 }

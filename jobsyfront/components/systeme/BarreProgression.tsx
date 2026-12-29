@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -31,11 +32,14 @@ export function BarreProgression({ libelle, valeur, min = 0, max, detail, classN
         aria-valuetext={detail}
         className="h-2.5 overflow-hidden rounded-[2px] border border-systeme-lueur/35 bg-systeme-lueur/12"
       >
-        {/* scaleX plutôt que width : l'animation ne recalcule pas la mise en page */}
+        {/* Grammaire (lot A2) : la barre se remplit en 600 ms, tête lumineuse en avant (systeme-remplissage, globals.css).
+            translate plutôt que width : l'animation ne recalcule pas la mise en page */}
         <div
-          className="h-full w-full origin-left bg-[linear-gradient(90deg,var(--color-systeme-lueur),#B5F0FF)] shadow-[0_0_12px_var(--color-systeme-lueur)] transition-transform duration-300 ease-out motion-reduce:transition-none"
-          style={{ transform: `scaleX(${ratio})` }}
-        />
+          className="systeme-remplissage relative h-full w-full bg-[linear-gradient(90deg,var(--color-systeme-lueur),#B5F0FF)] shadow-[0_0_12px_var(--color-systeme-lueur)]"
+          style={{ "--ratio": ratio } as CSSProperties}
+        >
+          {ratio > 0 && <span aria-hidden="true" className="absolute inset-y-0 right-0 w-2 bg-white shadow-[0_0_10px_4px_#fff]" />}
+        </div>
       </div>
     </div>
   );

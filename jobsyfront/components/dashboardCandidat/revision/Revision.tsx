@@ -94,7 +94,7 @@ export function Revision() {
   if (etat.isLoading) {
     return (
       <div className="p-2 sm:p-4">
-        <div className="h-64 max-w-3xl animate-pulse rounded-[4px] bg-systeme-panneau motion-reduce:animate-none" aria-busy="true" aria-label="Chargement de la révision" />
+        <div className="h-64 max-w-3xl systeme-squelette rounded-[4px] bg-systeme-panneau" aria-busy="true" aria-label="Chargement de la révision" />
       </div>
     );
   }
@@ -184,7 +184,7 @@ export function Revision() {
                         checked={(reponses[question.id] ?? []).includes(option)}
                         onChange={(evt) => cocher(question, option, evt.target.checked)}
                         disabled={envoi}
-                        className="size-4 shrink-0 accent-[var(--color-systeme-lueur)]"
+                        className="size-4 shrink-0 case-systeme"
                       />
                       <span>{option}</span>
                     </label>

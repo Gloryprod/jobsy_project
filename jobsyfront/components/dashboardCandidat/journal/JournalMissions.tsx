@@ -82,7 +82,7 @@ export function JournalMissions() {
             {enCours.length === 0 ? (
               <p className="text-slate-600">Aucune mission en cours.</p>
             ) : (
-              <ul className="grid gap-5">
+              <ul className="systeme-cascade grid gap-5">
                 {enCours.map((offre) => (
                   <CarteMissionConfirmee key={offre.id} offre={offre} onMiseAJour={() => offres.mutate()} />
                 ))}
@@ -92,7 +92,7 @@ export function JournalMissions() {
 
           {terminees.length > 0 && (
             <CarteRealite titre="Missions terminées">
-              <ul className="grid gap-3">
+              <ul className="systeme-cascade grid gap-3">
                 {terminees.map((offre) => (
                   <MissionTerminee key={offre.id} offre={offre} />
                 ))}
@@ -147,9 +147,9 @@ function MissionTerminee({ offre }: { offre: OffreDetaillee }) {
 function SqueletteJournal() {
   return (
     <div className="mx-auto grid max-w-3xl gap-6 p-2 sm:p-4" aria-busy="true" aria-label="Chargement des missions confirmées">
-      <div className="h-6 w-40 animate-pulse rounded bg-slate-200 motion-reduce:animate-none" />
-      <div className="h-10 w-3/4 animate-pulse rounded bg-slate-200 motion-reduce:animate-none" />
-      <div className="h-96 animate-pulse rounded-[4px] bg-systeme-panneau motion-reduce:animate-none" />
+      <div className="h-6 w-40 systeme-squelette rounded bg-slate-200" />
+      <div className="h-10 w-3/4 systeme-squelette rounded bg-slate-200" />
+      <div className="h-96 systeme-squelette rounded-[4px] bg-systeme-panneau" />
     </div>
   );
 }

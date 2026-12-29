@@ -76,7 +76,7 @@ export function FenetreValidation({ offre, ouvert, onFermer, cibleFocus, onTermi
                     key={n}
                     className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-[3px] border border-systeme-lueur/40 px-3 font-bold text-systeme-texte has-checked:border-systeme-lueur has-checked:bg-systeme-lueur/15"
                   >
-                    <input id={`note-${n}`} type="radio" name="note" checked={note === n} onChange={() => setNote(n)} className="size-4 accent-systeme-lueur" />
+                    <input id={`note-${n}`} type="radio" name="note" checked={note === n} onChange={() => setNote(n)} className="size-4 case-systeme" />
                     {n}
                     <span className="sr-only"> sur 5</span>
                   </label>

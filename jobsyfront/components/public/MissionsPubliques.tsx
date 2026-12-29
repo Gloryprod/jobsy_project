@@ -59,7 +59,7 @@ export function MissionsPubliques() {
           <div className="flex flex-wrap gap-2">
             {FILTRES.map((f) => (
               <label key={f.valeur} className={CHOIX}>
-                <input type="radio" name="filtre-contrat" checked={filtre === f.valeur} onChange={() => setFiltre(f.valeur)} className="size-4 accent-systeme-lueur" />
+                <input type="radio" name="filtre-contrat" checked={filtre === f.valeur} onChange={() => setFiltre(f.valeur)} className="size-4 case-systeme" />
                 {f.libelle}
               </label>
             ))}

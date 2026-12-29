@@ -104,7 +104,7 @@ export function FenetreDemarrage({ offre, disponible, ouvert, onFermer, cibleFoc
                     name="ponctualite"
                     checked={aLHeure === valeur}
                     onChange={() => setALHeure(valeur)}
-                    className="size-4 accent-systeme-lueur"
+                    className="size-4 case-systeme"
                   />
                   {libelle}
                 </label>

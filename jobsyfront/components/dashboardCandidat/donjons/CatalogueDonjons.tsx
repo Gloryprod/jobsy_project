@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import useSWR from "swr";
 import { Search, X } from "lucide-react";
 import api from "@/lib/api";
-import { BoutonSysteme, FenetreSysteme } from "@/components/systeme";
+import { BoutonSysteme, FenetreSysteme, FiltresSysteme } from "@/components/systeme";
 import { LienDiscret, LienRealite, PastilleStatut } from "../qg/CarteRealite";
 import { CarteDonjonCatalogue } from "./CarteDonjonCatalogue";
 import {
@@ -102,7 +102,7 @@ export function CatalogueDonjons() {
           <h2 id="donjons-en-cours" className="font-systeme text-xl font-bold text-[#000080]">
             Tes donjons en cours
           </h2>
-          <ul className="grid gap-3 md:grid-cols-2">
+          <ul className="systeme-cascade grid gap-3 md:grid-cols-2">
             {donnees.enCours.map((e) => {
               const etat = etatDonjon(e.enrollment);
               const action = actionDonjon(e.enrollment);
@@ -168,21 +168,7 @@ export function CatalogueDonjons() {
             )}
           </div>
 
-          <div className="flex flex-wrap gap-2">
-            {FILTRES_TYPE.map((option) => (
-              <button
-                key={option.valeur}
-                type="button"
-                aria-pressed={filtre === option.valeur}
-                onClick={() => setFiltre(option.valeur)}
-                className={`min-h-11 cursor-pointer rounded-full border px-4 text-sm font-bold transition-colors ${
-                  filtre === option.valeur ? "border-[#000080] bg-[#000080] text-white" : "border-slate-300 bg-white text-slate-700 hover:border-[#000080]"
-                }`}
-              >
-                {option.libelle}
-              </button>
-            ))}
-          </div>
+          <FiltresSysteme options={FILTRES_TYPE} valeur={filtre} onChange={setFiltre} />
           <p className="text-sm text-slate-600">{EXPLICATIONS[filtre]}</p>
         </div>
 
@@ -211,7 +197,7 @@ export function CatalogueDonjons() {
             )}
           </div>
         ) : (
-          <div className="grid items-start gap-5 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="systeme-cascade grid items-start gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {affiches.map((e) => (
               <CarteDonjonCatalogue key={e.course.id} entree={e} />
             ))}
@@ -225,11 +211,11 @@ export function CatalogueDonjons() {
 function SqueletteCatalogue() {
   return (
     <div className="grid gap-6 p-2 sm:p-4" aria-busy="true" aria-label="Chargement des formations">
-      <div className="h-10 w-48 animate-pulse rounded-lg bg-slate-200 motion-reduce:animate-none" />
-      <div className="h-32 max-w-3xl animate-pulse rounded-[4px] bg-systeme-panneau motion-reduce:animate-none" />
+      <div className="h-10 w-48 systeme-squelette rounded-lg bg-slate-200" />
+      <div className="h-32 max-w-3xl systeme-squelette rounded-[4px] bg-systeme-panneau" />
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <div key={i} className="h-72 animate-pulse rounded-2xl bg-slate-200 motion-reduce:animate-none" />
+          <div key={i} className="h-72 systeme-squelette rounded-2xl bg-slate-200" />
         ))}
       </div>
     </div>

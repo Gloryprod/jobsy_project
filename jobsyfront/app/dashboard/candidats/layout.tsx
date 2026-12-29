@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import Header from '@/components/dashboardCandidat/layout/Header';
 import Navigation, { BarreDuBas } from '@/components/dashboardCandidat/layout/Navigation';
 import { UserProvider } from '@/context/UserProvider';
-import { Toaster } from 'react-hot-toast';
 
 // En-tête, barre latérale (ordinateur) et barre du bas (téléphone) de l'espace candidat, refaits au lot 8a
 export default function Layout({ children }: { children: React.ReactNode }) {
@@ -38,13 +37,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                     {/* Sur téléphone, la marge du bas laisse la place à la barre de navigation */}
                     <main id="contenu" tabIndex={-1} className="flex-1 overflow-y-auto p-4 md:p-2 pb-24 md:pb-8 no-scrollbar focus:outline-none">
                         <div className="w-full mx-auto">
-                            <Toaster
-                                position="top-right"
-                                toastOptions={{
-                                    duration: 6000,
-                                    style: { borderRadius: '10px' },
-                                }}
-                            />
                             {children}
                         </div>
                     </main>

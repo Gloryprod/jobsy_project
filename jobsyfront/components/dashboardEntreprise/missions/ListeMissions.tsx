@@ -195,7 +195,7 @@ export function ListeMissions({ cloturees = false }: { cloturees?: boolean }) {
                       key={f.valeur}
                       className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 text-sm has-checked:border-[#000080] has-checked:bg-blue-50 has-checked:font-bold"
                     >
-                      <input type="radio" name="filtre-missions" value={f.valeur} checked={filtre === f.valeur} onChange={() => setFiltre(f.valeur)} className="accent-[#000080]" />
+                      <input type="radio" name="filtre-missions" value={f.valeur} checked={filtre === f.valeur} onChange={() => setFiltre(f.valeur)} className="case-systeme case-marine" />
                       {f.libelle}
                     </label>
                   ))}
@@ -225,7 +225,7 @@ export function ListeMissions({ cloturees = false }: { cloturees?: boolean }) {
           {visibles.length === 0 ? (
             <p className="text-slate-600">Aucune mission ne correspond à votre recherche.</p>
           ) : (
-            <ul className="grid gap-4 lg:grid-cols-2">
+            <ul className="systeme-cascade grid gap-4 lg:grid-cols-2">
               {visibles.map((m) => (
                 <li key={m.id} className="grid">
                   <CarteMission

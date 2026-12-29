@@ -8,6 +8,7 @@ import { useUser } from '@/context/UserProvider';
 import { useLogout } from '@/lib/logout';
 import { formaterFcfa } from '@/lib/formats';
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { BoutonSon } from '@/components/systeme/BoutonSon';
 import { BARRE_DU_BAS, GROUPES_CANDIDAT, pageActive } from './pages';
 
 const FOCUS = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#F0E68C]';
@@ -149,6 +150,7 @@ export function BarreDuBas() {
                     </ul>
                   </div>
                 ))}
+                <BoutonSon libelleVisible className="text-white/80 hover:text-white" />
                 <button
                   type="button"
                   onClick={() => {

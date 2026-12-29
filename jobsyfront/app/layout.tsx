@@ -3,7 +3,7 @@ import { Atkinson_Hyperlegible_Next, Geist, Geist_Mono, Tektur } from "next/font
 import "./globals.css";
 import 'flowbite';
 import { PrimeReactProvider } from "primereact/api";
-import { Toaster } from "react-hot-toast";
+import { NotificationsSysteme } from "@/components/systeme/NotificationsSysteme";
 
 // Geist et Geist Mono ne servent plus qu'aux anciens écrans : sans préchargement, elles ne se téléchargent que là où une page les utilise
 const geistSans = Geist({
@@ -49,13 +49,8 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} ${tektur.variable} ${atkinson.variable} antialiased`} suppressHydrationWarning
       >
         <PrimeReactProvider>
-          <Toaster
-                position="top-right"
-                toastOptions={{
-                duration: 6000,
-                style: { borderRadius: '10px' },
-                }}
-            />
+          {/* Seul rendu des notifications du site : un second Toaster les afficherait deux fois */}
+          <NotificationsSysteme />
           {children}
         </PrimeReactProvider>
       </body>

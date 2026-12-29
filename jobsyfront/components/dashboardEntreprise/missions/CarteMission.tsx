@@ -122,7 +122,7 @@ export function CarteMission({ mission, selectionnee, onSelection, onAction, enC
           Supprimer<span className="sr-only"> : {mission.title}</span>
         </button>
         <label className="ml-auto inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-slate-600">
-          <input type="checkbox" checked={selectionnee} onChange={(e) => onSelection(e.target.checked)} className="size-4 accent-[#000080]" />
+          <input type="checkbox" checked={selectionnee} onChange={(e) => onSelection(e.target.checked)} className="size-4 case-systeme case-marine" />
           Sélectionner<span className="sr-only"> : {mission.title}</span>
         </label>
       </div>

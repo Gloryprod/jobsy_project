@@ -1,18 +1,8 @@
-import { Toaster } from "react-hot-toast";
-
+// Les notifications sont rendues une seule fois, par app/layout.tsx (NotificationsSysteme)
 export default function LoginLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return <div className="min-h-screen">
-    <Toaster
-        position="top-right"
-        toastOptions={{
-        duration: 6000,
-        style: { borderRadius: '10px' },
-        }}
-    />
-    {children}
-    </div>;
+  return <div className="min-h-screen">{children}</div>;
 }

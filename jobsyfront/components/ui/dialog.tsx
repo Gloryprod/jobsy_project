@@ -5,6 +5,7 @@ import { XIcon } from "lucide-react"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
+import { jouer } from "@/lib/son"
 import { Button } from "@/components/ui/button"
 
 function Dialog({
@@ -47,6 +48,31 @@ function DialogOverlay({
   )
 }
 
+/**
+ * Grammaire des actions (lot A2) : la fenêtre grandit depuis le bouton qui l'ouvre,
+ * et une fenêtre du Système joue son son, s'il est activé.
+ */
+function DepartFenetre() {
+  const repere = React.useRef<HTMLSpanElement>(null)
+
+  React.useLayoutEffect(() => {
+    const fenetre = repere.current?.closest<HTMLElement>("[data-slot=dialog-content]")
+    if (!fenetre) return
+    // Le focus est encore sur le déclencheur : Radix ne le déplace qu'après les effets de mise en page
+    const declencheur = document.activeElement
+    if (declencheur instanceof HTMLElement && declencheur !== document.body) {
+      const cible = declencheur.getBoundingClientRect()
+      // La fenêtre est centrée dans l'écran : sa place finale se calcule sans attendre la fin de l'animation
+      const gauche = (window.innerWidth - fenetre.offsetWidth) / 2
+      const haut = (window.innerHeight - fenetre.offsetHeight) / 2
+      fenetre.style.transformOrigin = `${cible.left + cible.width / 2 - gauche}px ${cible.top + cible.height / 2 - haut}px`
+    }
+    if (fenetre.querySelector(".systeme-fenetre")) jouer("fenetre")
+  }, [])
+
+  return <span ref={repere} hidden />
+}
+
 function DialogContent({
   className,
   children,
@@ -61,11 +87,13 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-6 shadow-lg duration-200 outline-none sm:max-w-lg",
+          // systeme-ouvrable : grammaire des fenêtres (globals.css, lot A2)
+          "systeme-ouvrable bg-background fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-lg border p-6 shadow-lg duration-200 outline-none sm:max-w-lg",
           className
         )}
         {...props}
       >
+        <DepartFenetre />
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close
