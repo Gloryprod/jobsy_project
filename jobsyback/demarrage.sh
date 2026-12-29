@@ -6,6 +6,11 @@ php artisan config:clear
 php artisan route:clear
 php artisan migrate --force
 
+# Création de l'admin uniquement si explicitement demandée via variable d'environnement
+if [ "${RUN_CREATE_ADMIN}" = "true" ]; then
+  php artisan app:create-admin || true
+fi
+
 # File d'attente (analyse des CV, notes des candidatures, e-mails et notifications) et tâches planifiées
 # (relances toutes les heures). Chacune tourne en boucle en arrière-plan : si elle s'arrête, elle repart
 # 10 secondes plus tard, et le serveur web ne l'attend jamais.
