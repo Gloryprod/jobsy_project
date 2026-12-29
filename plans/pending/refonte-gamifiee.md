@@ -83,7 +83,7 @@ Défauts relevés :
   - Tektur (titres du Système, chiffres de rang).
   - Atkinson Hyperlegible Next (texte, conçue pour la lisibilité).
   - Les deux couvrent les accents français ; à vérifier au lot 0.
-- **Mouvement.** Un seul moment fort par écran : l'apparition d'une fenêtre du Système (balayage lumineux de 300 ms). La réévaluation de rang est le seul moment long. Tout se coupe avec `prefers-reduced-motion`.
+- **Mouvement.** Un seul moment fort par écran : l'apparition d'une fenêtre du Système (balayage lumineux de 300 ms). La réévaluation de rang est le seul moment long. Tout se coupe avec `prefers-reduced-motion`. **Remplacé le 13/12/2026 (D51 à D54)** : une réponse animée pour chaque action et une scène pour chaque grand moment, voir `plans/pending/animations.md`.
 - **Icônes.** lucide, déjà installé : un trait, une épaisseur. Aucun emoji.
 - **Piste à explorer** : des motifs géométriques inspirés des tentures appliquées d'Abomey pour les emblèmes de rang. Ce serait une identité propre au Bénin, à valider avec Gloria et des utilisateurs avant tout usage.
 
@@ -94,7 +94,7 @@ Défauts relevés :
 - Les montants sont exacts, en FCFA.
 - Textes en français simple, et contraste AA.
 - L'écran fonctionne à 375 px et sur un réseau lent.
-- Les animations se coupent avec la préférence système.
+- Les animations se réduisent avec la préférence système : plus aucun déplacement, mais les changements de couleur et d'état qui confirment une action restent (D52).
 - Chaque lot passe par une PR que Gloria fusionne avec « Create a merge commit » (voir `CLAUDE.md`).
 - Le prix d'un pack de jetons est affiché en FCFA avant l'achat. L'achat n'est crédité qu'après vérification du paiement par le serveur, comme pour les dépôts des entreprises.
 - Les jetons se gagnent aussi par l'activité réelle. Un jeune sans argent peut toujours restaurer sa vitalité.
@@ -1490,6 +1490,7 @@ Repères à confirmer :
 - D48 (lot C1, 06/12/2026, porteur) : les formations de base sont proposées et écrites par Claude, puis créées par une migration, **inactives**. L'équipe les relit et les corrige dans l'administration, puis les active : la révision (lot J3) s'ouvre alors.
 - D49 (lot J2, 06/12/2026, porteur) : remboursement, sur demande, des jetons achetés et non utilisés, dans les 15 jours ouvrables suivant l'achat (droit de rétractation du Code du numérique, article 348, délai à vérifier). Une erreur technique est toujours corrigée. Les mentions du vendeur restent à compléter. Brouillon : `plans/pending/conditions-de-vente-jetons.md`, à faire relire par un juriste avant toute publication.
 - D50 (D43, 06/12/2026, porteur) : l'activation passe par `jobsyfront/vercel.json`, dont les routes ajoutent un en-tête secret (`RELAIS_SECRET`, réglé sur Vercel et sur Render, jamais dans le dépôt). L'API retrouve ainsi l'adresse réelle du visiteur. La PR du front ne se fusionne qu'après un essai réussi sur son aperçu.
+- D51 à D54 (13/12/2026, porteur) : le mouvement du site. Portail en 3D sur l'accueil (D51), une réponse animée pour chaque action et une scène pour chaque grand moment, avec une administration sobre (D52), la richesse avant le poids sur l'accueil (D53), et un son au choix, coupé par défaut (D54). Plan : `plans/pending/animations.md`.
 
 ## Production (examen du 29/11/2026)
 
@@ -1577,7 +1578,9 @@ Points pour Gloria (détail dans `plans/done/corrections-refonte.md`, partie G).
 | Adresse réelle derrière Cloudflare | Fusionné le 04/12/2026 (back seul) | #78 | Vérifié en production le 06/12/2026 |
 | D43 : activation | Fusionné le 06/12/2026, **inactif** tant que les variables ne sont pas réglées | #79, #80 | API : en-tête secret (4 tests). Front : `vercel.json`. Constaté le 07/12/2026 : en production, `/api` sur le domaine du front renvoie 404 (pas de relais) et le front appelle toujours Render directement, donc la connexion n'est pas touchée. Pour l'activer : variables `API_ORIGIN`, `RELAIS_SECRET` et `NEXT_PUBLIC_API_URL=/` sur Vercel, `RELAIS_SECRET` sur Render (mode d'emploi de la #80), essai sur un aperçu, puis en production |
 | C1 : formations de base | Fusionné le 06/12/2026, formations **inactives** | #81 | 3 formations, 9 leçons, 69 questions. Suite : 229 tests. La révision s'ouvre quand l'équipe les active dans l'administration |
-| J4 (partie 2) : écran de révision | Branche `feat/front-revision`, PR à ouvrir | — | Page `/dashboard/candidats/revision`, rappel « Ta vitalité baisse » au QG. Vérificateur de la révision : 35 contrôles. L'écran d'achat attend les conditions de vente |
+| Dépendances du front | Fusionné le 08/12/2026 | #83 | `npm audit fix` (DOMPurify 3.5.1) et `serialize-javascript` forcé en 7.1.5. De 15 failles à 1 faible (Quill, sans version corrigée). Régression : 605 contrôles |
+| J4 (partie 2) : écran de révision | Fusionné le 08/12/2026 | #84 | Page `/dashboard/candidats/revision`, rappel « Ta vitalité baisse » au QG. Vérificateur de la révision : 35 contrôles. L'écran d'achat attend les conditions de vente |
+| Mouvement (A0 à A6) | Plan validé le 13/12/2026 ; A0 (fondations, son) et A1 (portail 3D de l'accueil) faits sur `feat/front-portail`, pas encore envoyés | — | Voir `plans/pending/animations.md` ; constat flowbite (variantes responsive écrasées) à traiter dans un lot à part |
 
 Constats pour Gloria (lot 8d) :
 - Dans le suivi des offres d'une mission (administration, Entreprises, puis les missions d'une entreprise), les boutons « Voir » et « Relancer manuellement » n'ont aucune action. Ils sont gardés et nommés, en attendant de savoir ce qu'ils doivent faire. **Décidé le 30/11/2026** : « Voir » ouvre l'offre, « Relancer » renvoie le rappel par e-mail (#66, fusionnée le 30/11/2026).

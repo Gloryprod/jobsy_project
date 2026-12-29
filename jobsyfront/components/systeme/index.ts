@@ -6,3 +6,4 @@ export { LignesValeurs, type LigneValeur } from "./LignesValeurs";
 export { BoutonSysteme, LienSysteme } from "./BoutonSysteme";
 export { MessageSysteme } from "./MessageSysteme";
 export { Echeance, formaterEcheance, useMaintenant } from "./Echeance";
+export { BoutonSon } from "./BoutonSon";

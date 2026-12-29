@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger, SheetClose, SheetTitle } from "@/components/ui/sheet";
-import { LienSysteme } from "@/components/systeme";
+import { BoutonSon, LienSysteme } from "@/components/systeme";
 
 const LIENS = [
   { libelle: "Missions", href: "/missions" },
@@ -45,6 +45,7 @@ export default function Header() {
         </nav>
 
         <div className="ml-auto flex items-center gap-3">
+          <BoutonSon />
           <LienSysteme href="/login" variante="contour" className="hidden sm:inline-flex">
             Se connecter
           </LienSysteme>

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { EmblemeRang, FenetreSysteme, LienSysteme } from "@/components/systeme";
 import { RANGS_PAR_DEFAUT, formaterXp } from "@/lib/progression";
 import { DernieresMissions } from "./DernieresMissions";
+import { LienPortail } from "./LienPortail";
+import { Portail } from "./Portail";
 
 // Chaque étape décrit ce que l'application fait déjà : aucun chiffre ni promesse qui ne vienne pas du code (décision D38).
 const ETAPES = [
@@ -37,29 +39,35 @@ const TITRE_SECTION = "font-systeme text-2xl font-bold text-balance sm:text-3xl"
 /** L'accueil public (lot 6b) : « Le Système recrute », le jeu en quatre étapes, les rangs, les missions ouvertes et l'entrée entreprise. */
 export function Accueil() {
   return (
-    <main id="contenu" tabIndex={-1} className="focus:outline-none bg-systeme-nuit bg-[radial-gradient(ellipse_at_top,rgba(86,216,255,0.12),transparent_55%)] pt-20 font-lisible text-systeme-texte">
-      <section aria-labelledby="accueil-titre" className="mx-auto grid max-w-3xl px-4 py-12 sm:px-6 sm:py-20">
-        <FenetreSysteme etiquette="Système" className="gap-5 p-6 sm:p-8">
-          <h1 id="accueil-titre" className="font-systeme text-4xl font-black text-balance sm:text-5xl">
-            Le Système recrute.
-          </h1>
-          <p className="text-lg text-systeme-texte">
-            Jobsy aide les jeunes du Bénin à décrocher leurs premières missions rémunérées. Formez-vous, montez en rang, et les entreprises peuvent vous
-            inviter sur leurs missions.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <LienSysteme href="/register/candidats">Je cherche des missions</LienSysteme>
-            <LienSysteme href="/register/entreprises" variante="contour">
-              Je recrute
-            </LienSysteme>
-          </div>
-          <p className="text-sm text-systeme-attenue">
-            Déjà un compte ?{" "}
-            <Link href="/login" className="font-bold text-systeme-lueur underline underline-offset-2">
-              Se connecter
-            </Link>
-          </p>
-        </FenetreSysteme>
+    <main id="contenu" tabIndex={-1} className="focus:outline-none bg-systeme-nuit font-lisible text-systeme-texte">
+      {/* Le haut de page est plus haut que l'écran : en le faisant défiler, on plonge dans le portail (lot A1) */}
+      <section aria-labelledby="accueil-titre" className="relative min-h-[150svh] motion-reduce:min-h-0">
+        {/* max-lg: les utilitaires de flowbite, chargés après ceux de Tailwind, écraseraient sinon les variantes lg: */}
+        <div className="pointer-events-none relative z-10 mx-auto flex min-h-svh max-w-6xl px-4 pt-24 sm:px-6 max-lg:items-end max-lg:pb-8 lg:items-center lg:pb-12">
+          <FenetreSysteme etiquette="Système" className="pointer-events-auto w-full max-w-xl gap-5 p-6 sm:p-8">
+            <h1 id="accueil-titre" className="font-systeme text-4xl font-black text-balance sm:text-5xl">
+              Le Système recrute.
+            </h1>
+            <p className="text-lg text-systeme-texte">
+              Jobsy aide les jeunes du Bénin à décrocher leurs premières missions rémunérées. Formez-vous, montez en rang, et les entreprises peuvent
+              vous inviter sur leurs missions.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <LienPortail href="/register/candidats">Je cherche des missions</LienPortail>
+              <LienSysteme href="/register/entreprises" variante="contour">
+                Je recrute
+              </LienSysteme>
+            </div>
+            <p className="text-sm text-systeme-attenue">
+              Déjà un compte ?{" "}
+              <Link href="/login" className="font-bold text-systeme-lueur underline underline-offset-2">
+                Se connecter
+              </Link>
+            </p>
+          </FenetreSysteme>
+        </div>
+        {/* Après le contenu : au clavier, le bouton d'arrêt de l'animation vient après les liens */}
+        <Portail />
       </section>
 
       <section aria-labelledby="accueil-etapes" className={SECTION}>
