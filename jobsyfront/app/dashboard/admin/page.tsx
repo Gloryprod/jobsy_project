@@ -165,7 +165,7 @@ export default function AdminDashboardPage() {
 
                     {/* Légende détaillée */}
                     <div className="space-y-2 pt-2">
-                        {Object.entries(formations).map(([key, count]: [string, any]) => {
+                        {Object.entries(formations).map(([key, count]: [string, number]) => {
                             const meta = formatStatusLabel(key);
                             return (
                                 <div key={key} className="flex items-center justify-between text-xs font-medium">

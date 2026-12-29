@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { messageApi } from "@/lib/erreurs";
 import { useForm, useFieldArray, useWatch } from "react-hook-form";
-import { Plus, Trash2, Save, ArrowLeft, AlertCircle, FileText, Settings, Award } from "lucide-react";
+import { Plus, Trash2, Save, ArrowLeft, FileText, Settings, Award } from "lucide-react";
 import api from "@/lib/api";
 import { toast } from "react-hot-toast";
 
@@ -43,7 +44,7 @@ export default function FinalExamProjectForm({ courseId, initialData, onSuccess,
   const [loading, setLoading] = useState(false);
 
   // Configuration de react-hook-form
-  const { register, handleSubmit, control, reset, watch, setValue, formState: { errors } } = useForm<ExamProjectFormData>({
+  const { register, handleSubmit, control, reset } = useForm<ExamProjectFormData>({
     defaultValues: {
       title: "",
       domain: "web_development",
@@ -127,8 +128,8 @@ export default function FinalExamProjectForm({ courseId, initialData, onSuccess,
       }
 
       if (onSuccess) onSuccess();
-    } catch (error: any) {
-      const msg = error.response?.data?.message || "Une erreur est survenue lors de l'enregistrement.";
+    } catch (error) {
+      const msg = messageApi(error) || "Une erreur est survenue lors de l'enregistrement.";
       toast.error(msg);
     } finally {
       setLoading(false);

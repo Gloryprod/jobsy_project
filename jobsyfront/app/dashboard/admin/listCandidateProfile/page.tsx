@@ -1,5 +1,6 @@
 'use client';
 import PageInfo from "@/components/PageInfo";
+import { messageApi } from "@/lib/erreurs";
 import Avatar from "@/components/Avatar";
 import useSWR from "swr";
 import api from "@/lib/api";
@@ -80,7 +81,6 @@ export default function ListCandidateProfile() {
     const [categories, setCategories] = useState<Category[] | []>([]);
     const [ranks, setRanks ] = useState<Rank[] | []>([]);
     const [candidats, setCandidats] = useState<Candidat[] | []>([]);
-    const [selectedCategories, setSelectedCategories] = useState<number[]>([]);
     const pageLink = "/dashboard/admin/listCandidateProfile";
     const [loading, setLoading] = useState(false);
 
@@ -132,20 +132,14 @@ export default function ListCandidateProfile() {
             setCandidats(response.data.data.data);
 
             console.log(response.data.data.data);
-        } catch (e : any) {
-            if (error instanceof Error) {
-                    toast.error(e.response.data.message);
-            } else {
-                // Handle cases where other types of values might be thrown
-                console.error("An unknown error occurred:", error);
-            }
+        } catch (e) {
+            toast.error(messageApi(e) ?? "Le filtre n'a pas pu s'appliquer. Réessayez.");
         } finally {            
             setLoading(false);
         }
     };
 
     const resetFilters = () => {
-        setSelectedCategories([]); 
         setCandidats(data2?.data || []);
     };
 

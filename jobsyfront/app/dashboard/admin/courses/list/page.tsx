@@ -1,6 +1,7 @@
 'use client';
 
 import SafeHtml from '@/components/SafeHtml';
+import { messageApi } from "@/lib/erreurs";
 import React, { useState } from 'react';
 import { Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import PageInfo from '@/components/PageInfo';
@@ -86,8 +87,8 @@ export default function AdminCourses() {
                 await api.delete(`/courses/${course_id}`)
                 toast.success("Suppression effectuée avec succès.");   
                 router.refresh()            
-            } catch (error: any) {
-                const messages = error.response?.data?.message;
+            } catch (error) {
+                const messages = messageApi(error) ?? "La suppression a échoué. Réessayez.";
                 toast.error(messages);
             }
         }

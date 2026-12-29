@@ -233,7 +233,7 @@ export default function AdminLogisticsValidation() {
             const response = await api.post(`/logistics/validate/${id}`, { action: action });
             toast.success(response.data.message || "Opération réussie !");
             mutate(`/admin/logistics/pending`);
-        } catch (err) {
+        } catch {
             toast.error("Erreur lors de l'opération. Veuillez réessayer.");
         }
     }

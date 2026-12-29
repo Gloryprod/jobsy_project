@@ -1,6 +1,5 @@
 import { differenceInDays, parseISO, formatDistanceToNow } from 'date-fns';
 import { fr } from 'date-fns/locale'; // Pour avoir le texte en Français
-import { get } from 'http';
 
 const getExpirationText = (deadline: string) => {
   const dateLimit = parseISO(deadline);

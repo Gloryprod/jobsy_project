@@ -1,9 +1,10 @@
 'use client'
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
+import { messageApi } from "@/lib/erreurs";
 import { useForm, Controller } from "react-hook-form"
 import api from '@/lib/api';
 import { toast } from 'react-hot-toast';
-import { Editor, EditorTextChangeEvent } from 'primereact/editor';
+import { Editor } from 'primereact/editor';
 import { nommerBarreEditeur } from "@/lib/editeur";
 import { useRouter } from "next/navigation"
 
@@ -29,7 +30,6 @@ export default function CourseForm({ initialData }: CourseFormProps) {
 
     const router = useRouter()
     const isEditing = !!initialData
-    const [loading, setLoading] = useState(false);
 
     const {register, handleSubmit, reset, control, watch} = useForm<Course>({
         values: initialData,
@@ -43,7 +43,6 @@ export default function CourseForm({ initialData }: CourseFormProps) {
 
     const onSubmit = async (data: Course) => {
         console.log(data)
-        setLoading(true);
         const dataToSend = {
             ...data,
             type_contenu: validationMode == "A" ? "Digital" : validationMode == "B" ? "Kit" : data.type_contenu,
@@ -62,12 +61,8 @@ export default function CourseForm({ initialData }: CourseFormProps) {
             }
             router.push("/dashboard/admin/courses/list")
             router.refresh()            
-        } catch (error: any) {
-            const messages = error.response?.data?.message;
-            toast.error(messages);
-
-        } finally {
-            setLoading(false); // On débloque le bouton
+        } catch (error) {
+            toast.error(messageApi(error) ?? "La formation n'a pas pu être enregistrée. Réessayez.");
         }
     };
 

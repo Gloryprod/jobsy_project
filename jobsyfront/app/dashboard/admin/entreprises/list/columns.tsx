@@ -3,7 +3,6 @@
 import { STORAGE_URL } from '@/lib/api';
 import { ColumnDef } from "@tanstack/react-table";
 import { ActionCell } from "@/components/dashboardAdmin/entreprises/ActionCell";
-import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
 
 interface Contact {

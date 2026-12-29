@@ -1,13 +1,13 @@
 "use client";
 
 import React, { useState } from "react";
+import { messageApi } from "@/lib/erreurs";
 import useSWR from "swr";
 import { HelpCircle, Trash2, CheckCircle2, AlertCircle, ArrowLeft, Edit3 } from "lucide-react";
 import api from "@/lib/api";
 import { toast } from "react-hot-toast";
 import { ThreeDots } from "react-loader-spinner";
 import { use } from "react";  
-import { useRouter } from "next/navigation";  
 import Link from "next/link";
 
 interface Question {
@@ -31,7 +31,6 @@ const fetcher = (url: string) => api.get(url).then((res) => res.data);
 // Tu peux passer l'ID de la formation (courseId) depuis la page parente de ton dossier admin
 export default function FinalExamQuestionsList({ params, onBack }: { params: Promise<{ id: string }>; onBack?: () => void }) {
   const { id } = use(params);
-  const router = useRouter();
 
   const [deletingId, setDeletingId] = useState<number | null>(null);
 
@@ -65,8 +64,8 @@ export default function FinalExamQuestionsList({ params, onBack }: { params: Pro
         if (typeof mutate === "function") {
             mutate();
         }
-        } catch (err: any) {
-        const msg = err.response?.data?.message || "Impossible de supprimer la question.";
+        } catch (err) {
+        const msg = messageApi(err) || "Impossible de supprimer la question.";
         toast.error(msg);
         } finally {
         setDeletingId(null);
