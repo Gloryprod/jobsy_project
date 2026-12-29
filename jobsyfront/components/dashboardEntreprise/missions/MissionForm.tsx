@@ -12,6 +12,7 @@ import { champsRefuses, statutErreur } from "@/lib/erreurs";
 import { RANGS_PAR_DEFAUT } from "@/lib/progression";
 import { useUser } from "@/context/UserProvider";
 import { messageGuilde } from "../guilde/regles";
+import { noterPublication } from "./publication";
 import {
   aujourdhui,
   CONTRATS,
@@ -107,7 +108,9 @@ export default function MissionForm({ initialData, reopen = false }: Props) {
       if (modification) await api.put(`/missions/${initialData!.id}`, donnees);
       else await api.post("/missions", donnees);
       await client.invalidateQueries({ queryKey: ["missions"] });
-      toast.success(modification ? "Mission mise à jour." : relance ? "Mission relancée." : "Mission publiée.");
+      // Une mission publiée ou relancée est annoncée par sa scène, dans la liste (lot A5)
+      if (modification) toast.success("Mission mise à jour.");
+      else noterPublication(donnees.title, relance);
       router.push("/dashboard/entreprises/missions/list");
     } catch (err) {
       // Les messages de validation de l'API sont en anglais : on désigne les champs refusés

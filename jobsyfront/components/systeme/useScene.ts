@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { jouer, type NomSon } from "@/lib/son";
 import { useMouvementReduit } from "@/lib/mouvement";
 
@@ -18,11 +18,13 @@ export function useScene<E extends HTMLElement>(active: boolean, son?: NomSon) {
   const [finie, setFinie] = useState(false);
   const enScene = active && !reduit && !finie;
 
-  useEffect(() => {
+  // Effets de mise en page : la minuterie et le son partent quand la scène apparaît. Un effet ordinaire attend l'image
+  // suivante, et jusqu'à 200 ms de plus quand la scène arrive avec un changement de page.
+  useLayoutEffect(() => {
     if (active && son) jouer(son);
   }, [active, son]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!enScene) return;
     const finir = () => setFinie(true);
     const passer = (e: Event) => {

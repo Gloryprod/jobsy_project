@@ -1,17 +1,21 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/api";
+import { AnnonceScene } from "@/components/systeme";
 import { CarteRealite, ErreurSection, LienRealite } from "@/components/dashboardCandidat/qg/CarteRealite";
 import { ConfirmationRefus } from "@/components/dashboardCandidat/commun/ConfirmationRefus";
 import { normaliser } from "@/components/dashboardCandidat/portails/regles";
 import { messageGuilde } from "../guilde/regles";
+import { SceneGuilde } from "../guilde/SceneGuilde";
 import { CarteMission, type ActionMission } from "./CarteMission";
+import { lirePublication, oublierPublication } from "./publication";
 import type { MissionGuilde } from "./regles";
 
 type Filtre = "toutes" | "ouvertes" | "desactivees";
 type Demande = { action: ActionMission | "groupe"; mission?: MissionGuilde };
+type Annonce = { texte: string; erreur?: boolean; publiee?: boolean };
 
 const FILTRES: { valeur: Filtre; libelle: string }[] = [
   { valeur: "toutes", libelle: "Toutes" },
@@ -33,9 +37,16 @@ export function ListeMissions({ cloturees = false }: { cloturees?: boolean }) {
   const [demande, setDemande] = useState<Demande | null>(null);
   const [enCours, setEnCours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
-  const [annonce, setAnnonce] = useState<{ texte: string; erreur?: boolean } | null>(null);
+  // Grand moment (lot A5) : la mission tout juste publiée sort d'un petit portail, une seule fois
+  const [annonce, setAnnonce] = useState<Annonce | null>(() => {
+    const p = cloturees ? null : lirePublication();
+    return p && { texte: `Mission ${p.relance ? "relancée" : "publiée"} : « ${p.titre} ».`, publiee: true };
+  });
+  useEffect(() => {
+    if (!cloturees) oublierPublication();
+  }, [cloturees]);
   const declencheur = useRef<HTMLElement | null>(null);
-  const zoneAnnonce = useRef<HTMLParagraphElement>(null);
+  const zoneAnnonce = useRef<HTMLDivElement>(null);
 
   const visibles = useMemo(() => {
     const cherche = normaliser(recherche);
@@ -150,14 +161,16 @@ export function ListeMissions({ cloturees = false }: { cloturees?: boolean }) {
         <LienRealite href="/dashboard/entreprises/missions/create">Publier une mission</LienRealite>
       </div>
 
-      <p
+      <div
         ref={zoneAnnonce}
         tabIndex={-1}
         role="status"
         className={`rounded-lg border p-3 text-sm empty:hidden focus:outline-none ${annonce?.erreur ? "border-red-200 bg-red-50 text-red-800" : "border-emerald-200 bg-emerald-50 text-emerald-900"}`}
       >
-        {annonce?.texte}
-      </p>
+        {annonce?.publiee ? <SceneGuilde scene={{ type: "publiee" }} texte={annonce.texte} /> : annonce?.texte}
+      </div>
+      {/* La zone arrive avec la page, déjà remplie : les lecteurs d'écran ne la liraient pas */}
+      {annonce?.publiee && <AnnonceScene texte={annonce.texte} />}
 
       {missions.isLoading ? (
         <p role="status" className="text-slate-600">

@@ -212,6 +212,22 @@ Les écrans refaits utilisent le kit (`components/systeme/`) : en animant le kit
 | Candidat recruté (prise de service confirmée) | Suivi des recrutés | Le contrat se scelle | Frappe |
 | Mission validée, paiement versé | Suivi des recrutés | Le sceau s'ouvre vers le candidat | Carillon grave |
 
+### Fait au lot A5 (25/12/2026)
+
+- **Même mécanique qu'au lot A4** (`useScene`) : 1,2 s au plus, un toucher, un clic ou Échap montre l'état final, aucune scène en mode réduit.
+- **Pas de mémoire** : c'est l'entreprise qui agit, donc la scène joue juste après son action, une fois. Un rechargement ne la rejoue pas.
+- **Une tuile marine**, à gauche de l'annonce, où le Système joue la scène (`components/dashboardEntreprise/guilde/SceneGuilde.tsx`) : les lueurs du kit sont faites pour un fond sombre, et l'espace entreprise est clair.
+- **Mission publiée** : la liste est triée de la plus ancienne à la plus récente, la nouvelle carte arrive souvent hors de l'écran. La scène se joue donc en haut de la liste, dans l'annonce : le portail s'ouvre et une fiche en sort (`systeme-emergence`).
+  - Le formulaire passe le titre à la liste en mémoire (`missions/publication.ts`).
+  - La notification « Mission publiée. » disparaît : l'annonce la remplace, et `AnnonceScene` la fait lire aux lecteurs d'écran.
+  - Une mission relancée joue la même scène.
+- **Séquestre, contrat, paiement** : dans l'annonce de la page des recrutés, avec les mêmes phrases et le même focus qu'avant. Le montant s'ajoute sous la phrase.
+  - Quand la prise de service bloque aussi la récompense, une seule scène joue (le contrat), et l'annonce donne le montant mis sous séquestre.
+- **Écarts avec le tableau** :
+  - la récompense payée par KkiaPay est garantie plus tard, par le webhook : pas de scène ;
+  - paiement : la récompense part vers la droite, vers le nom du candidat (`--glisse`).
+- **Sons** : ceux du tableau, déjà synthétisés aux lots A0 et A4 (souffle, frappe, notes graves). Aucun son ajouté.
+
 ### Administration (lot A6)
 
 Pas de scène (D52). L'administration reçoit seulement la grammaire des actions : appui, envoi, succès, erreur, fenêtres, listes, chargement.

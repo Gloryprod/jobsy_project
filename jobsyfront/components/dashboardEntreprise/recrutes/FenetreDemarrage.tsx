@@ -6,6 +6,7 @@ import { formaterFcfa } from "@/lib/formats";
 import { BoutonSysteme, FenetreSysteme } from "@/components/systeme";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Alerte } from "@/components/dashboardCandidat/epreuve/Alerte";
+import type { SceneAnnonce } from "../guilde/SceneGuilde";
 import { estGarantie, messageSuivi, montant, nomRecrute, type OffreRecrute } from "./regles";
 
 type Props = {
@@ -14,8 +15,8 @@ type Props = {
   ouvert: boolean;
   onFermer: () => void;
   cibleFocus: () => HTMLElement | null;
-  /** Mission démarrée : message à annoncer dans la page */
-  onTermine: (message: string) => void;
+  /** Mission démarrée : message à annoncer dans la page, avec sa scène (lot A5) */
+  onTermine: (message: string, scene?: SceneAnnonce) => void;
   /** Un appel a abouti ou échoué en route : la liste est à recharger */
   onActualiser: () => void;
 };
@@ -58,6 +59,7 @@ export function FenetreDemarrage({ offre, disponible, ouvert, onFermer, cibleFoc
       await api.post(`/mission-offers/${offre.id}/update-status`, { status: "in_progress", is_on_time: aLHeure === "oui" });
       onTermine(
         `Mission démarrée pour ${nom}. Le contrat est prêt à télécharger.${garantie || bloquerDabord ? "" : " Garantissez la récompense pour pouvoir payer le candidat."}`,
+        { type: "contrat", detail: bloquerDabord && brut > 0 ? `${formaterFcfa(brut)} sous séquestre jusqu'à la validation du travail.` : undefined },
       );
     } catch (err) {
       setErreur(
