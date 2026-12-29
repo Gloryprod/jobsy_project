@@ -45,6 +45,7 @@ export function RenvoiConfirmation({ email }: Props) {
         type="button"
         onClick={renvoyer}
         disabled={envoi}
+        aria-busy={envoi || undefined}
         className="mx-auto min-h-11 rounded-2xl bg-white px-4 font-bold text-[#000080] hover:bg-white/90 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-not-allowed disabled:opacity-60"
       >
         {envoi ? "Envoi…" : "Renvoyer l'e-mail de confirmation"}

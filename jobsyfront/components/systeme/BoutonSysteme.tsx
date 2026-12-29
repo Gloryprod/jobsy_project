@@ -7,8 +7,8 @@ type Variante = "plein" | "contour";
 
 function classesBouton(variante: Variante, className?: string) {
   return cn(
-    // 44 px de haut minimum : cible tactile confortable
-    "relative inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[3px] px-4 font-lisible text-[0.95rem] font-bold",
+    // 44 px de haut minimum : cible tactile confortable. bouton-systeme : la règle d'appui des boutons ordinaires (lot A6) ne s'applique pas
+    "bouton-systeme relative inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[3px] px-4 font-lisible text-[0.95rem] font-bold",
     // Grammaire (lot A2) : au survol la lueur monte sans bouger ; à l'appui le bouton s'enfonce et la lueur s'intensifie
     "transition-[scale,box-shadow,background-color,filter] duration-(--duree-etat) ease-systeme active:duration-(--duree-reflexe)",
     "not-disabled:hover:shadow-[0_0_14px_rgb(86_216_255/0.45)] not-disabled:active:scale-[0.97] not-disabled:active:shadow-[0_0_22px_rgb(86_216_255/0.7)] motion-reduce:active:scale-100",

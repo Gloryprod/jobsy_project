@@ -232,6 +232,16 @@ Les écrans refaits utilisent le kit (`components/systeme/`) : en animant le kit
 
 Pas de scène (D52). L'administration reçoit seulement la grammaire des actions : appui, envoi, succès, erreur, fenêtres, listes, chargement.
 
+### Fait au lot A6 (27/12/2026)
+
+- **Notifications de l'administration** : même mouvement que le reste du site (glissement depuis le haut, coche qui se trace, secousse d'une erreur), sur fond clair, avec un trait de couleur à gauche (vert, rouge ou marine). Pas de son.
+- **Appui** : partout sur le site, un bouton ou un lien hors du kit s'enfonce à peine et fonce un peu (`globals.css`). Les boutons du kit (`bouton-systeme`) gardent leur propre réponse. En mode réduit, il fonce seulement.
+- **Confirmations SweetAlert2** (administration, déconnexion) : elles s'ouvrent et se ferment comme les fenêtres du Système ; fondu en mode réduit.
+- **Listes** : tableaux et cartes de l'administration arrivent en cascade (formations, modules, questions de l'examen, entreprises, candidats, logistique, retraits, soumissions, suivi des offres, chiffres du tableau de bord).
+- **Envoi en cours** : les indicateurs qui tournent restent, c'est la version sobre. Les boutons qui attendent une réponse portent `aria-busy`, lu par les lecteurs d'écran.
+- **Chargement** : le texte « Chargement du profil candidat… » ne clignote plus.
+- **Pages publiques, connexion et inscription** : elles utilisaient déjà le kit ; leurs derniers boutons ordinaires reçoivent l'appui.
+
 ## Le son (lots A0, A1, A4 et A5)
 
 - **Sons synthétisés en direct** par le navigateur (Web Audio), sans aucun fichier : 0 Ko, au lieu des 30 Ko annoncés.

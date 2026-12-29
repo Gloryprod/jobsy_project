@@ -144,7 +144,7 @@ export default function ModulesPage({ params }: { params: Promise<{ id: string }
                         />
                     </div>
 
-                    <div className="grid grid-cols-1 gap-6 w-full">
+                    <div className="systeme-cascade grid grid-cols-1 gap-6 w-full">
                         {currentItems?.map((module) => (
                         <div key={module.id} className="group bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 border border-gray-100">
                             
