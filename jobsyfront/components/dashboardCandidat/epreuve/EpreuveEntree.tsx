@@ -83,7 +83,7 @@ export function EpreuveEntree({ missionId }: { missionId: string }) {
     setErreur(null);
     setEnvoi("Le Système prépare tes questions…");
     try {
-      const reponse = await api.post(`/start_application/${candidatId}/${m.id}`);
+      const reponse = await api.post(`/start_application/${candidatId}/${m.id}`, undefined, { attenteLongue: true });
       const id = Number(reponse.data?.data?.application?.id);
       const questions = questionsValides(reponse.data?.data?.questions);
       if (!id || questions.length === 0) {
@@ -125,7 +125,7 @@ export function EpreuveEntree({ missionId }: { missionId: string }) {
     setErreur(null);
     setEnvoi(parcours === "court" ? "Envoi de ta candidature…" : "Envoi de tes réponses. Le Système prépare tes questions techniques…");
     try {
-      const reponse = await api.post(`/applications/${candidatureId}/submit-step-one`, { responses: reponsesMotivation });
+      const reponse = await api.post(`/applications/${candidatureId}/submit-step-one`, { responses: reponsesMotivation }, { attenteLongue: true });
       const suivantes = questionsValides(reponse.data?.data?.next_questions);
       if (suivantes.length === 0) {
         terminer();
