@@ -105,6 +105,21 @@ jobs:
           tail -5 migrations.txt
           if grep -q Pending migrations.txt; then echo "::error::Migrations en attente"; exit 1; fi
 
+      # Base neuve (une base gratuite de Render est supprimée après expiration) : demarrage.sh sème les données
+      # de référence, puis chaque redémarrage les laisse telles quelles
+      - name: Données de référence semées au démarrage, inchangées après un redémarrage
+        run: |
+          compter() { docker exec api php artisan tinker --execute="echo App\Models\Rank::count().' '.App\Models\Badge::count().' '.App\Models\Category::count();" 2>/dev/null | tail -n 1; }
+          avant=$(compter)
+          echo "Rangs, badges, catégories : $avant"
+          set -- $avant
+          if [ "${1:-0}" != 6 ] || [ "${2:-0}" -lt 1 ] || [ "${3:-0}" -lt 1 ]; then echo "::error::Données de référence absentes : $avant"; exit 1; fi
+          docker restart api
+          for i in $(seq 1 90); do curl -fsS -o /dev/null http://127.0.0.1/up && break; sleep 2; done
+          apres=$(compter)
+          echo "Après le redémarrage : $apres"
+          if [ "$avant" != "$apres" ]; then echo "::error::Le redémarrage a changé les données de référence ($avant, puis $apres)"; exit 1; fi
+
       - name: L'API répond en lisant PostgreSQL (formations publiques → 200)
         run: |
           code=$(curl -s -o /dev/null -w '%{http_code}' -H 'Accept: application/json' http://127.0.0.1/api/public_courses)

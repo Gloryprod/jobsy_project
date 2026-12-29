@@ -4,7 +4,11 @@ set -e
 
 php artisan config:clear
 php artisan route:clear
-php artisan migrate --force
+# --seed : sur une base neuve (une base gratuite de Render est supprimée après expiration), l'API recrée
+# seule ses données de référence : rangs, badges et catégories. Sans rang, aucun candidat ne peut s'inscrire.
+# DatabaseSeeder garde les rangs et les catégories déjà en base et redonne aux badges leur définition du code :
+# il peut tourner à chaque démarrage.
+php artisan migrate --force --seed
 
 # File d'attente (analyse des CV, notes des candidatures, e-mails et notifications) et tâches planifiées
 # (relances toutes les heures). Chacune tourne en boucle en arrière-plan : si elle s'arrête, elle repart

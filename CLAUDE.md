@@ -28,6 +28,8 @@
 - La connexion passe par des cookies httpOnly. `CORS_ALLOWED_ORIGINS` (ou `FRONTEND_URL`) doit contenir l'adresse exacte du front.
 - Si le front et l'API sont sur deux sites différents (par exemple `*.vercel.app` et un autre domaine), il faut aussi mettre `AUTH_COOKIE_SAMESITE=none`, ce qui impose le HTTPS. Sinon le navigateur n'envoie pas les cookies et la connexion échoue.
 - La liste complète des variables se trouve dans `jobsyback/.env.example`.
+- **Base de données neuve** : au démarrage, l'API crée seule ses tables et ses données de référence (rangs, badges, catégories) avec `migrate --force --seed` (`jobsyback/demarrage.sh`). Le compte administrateur se crée ensuite depuis un poste de développement, avec `DB_CONNECTION=pgsql` et l'adresse externe de la base dans `DB_URL` : `php artisan app:create-admin`.
+- **Base gratuite de Render** (documentation de Render, consultée le 29/12/2026) : elle expire 30 jours après sa création et devient inaccessible ; sans passage à une offre payante dans les 14 jours qui suivent, Render la supprime avec toutes ses données. Render prévient par e-mail avant chacune de ces deux dates.
 
 ## Vérifier avant d'ouvrir une Pull Request
 
