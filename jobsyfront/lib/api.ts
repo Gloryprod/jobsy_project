@@ -1,4 +1,5 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
+import { debutAttente, finAttente } from "./attenteApi";
 
 // Racine du back Laravel (.env.local : NEXT_PUBLIC_API_URL=https://api.jobsy.bj), sans /api :
 // c'est la convention du reste du front (`${NEXT_PUBLIC_API_URL}/storage/...`). Un /api final est toléré.
@@ -39,6 +40,19 @@ type RetriableRequest = InternalAxiosRequestConfig & { _retry?: boolean };
 /** Session refusée par l'API (401) : seul cas où l'on renvoie à la connexion. Réseau coupé, API qui se réveille
  * ou erreur du serveur ne disent rien de la session : la requête échoue, la personne reste connectée. */
 export const estSessionRefusee = (erreur: unknown) => axios.isAxiosError(erreur) && erreur.response?.status === 401;
+
+// Bandeau d'attente. Enregistré avant le renouvellement de session : une 401 rejouée compte comme une nouvelle requête
+api.interceptors.request.use(debutAttente);
+api.interceptors.response.use(
+  (response) => {
+    finAttente(response.config);
+    return response;
+  },
+  (error: AxiosError) => {
+    finAttente(error.config);
+    return Promise.reject(error);
+  }
+);
 
 let refreshPromise: Promise<void> | null = null;
 

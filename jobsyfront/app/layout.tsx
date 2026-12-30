@@ -4,6 +4,7 @@ import "./globals.css";
 import 'flowbite';
 import { PrimeReactProvider } from "primereact/api";
 import { NotificationsSysteme } from "@/components/systeme/NotificationsSysteme";
+import { BandeauAttenteApi } from "@/components/systeme/BandeauAttenteApi";
 
 // Geist et Geist Mono ne servent plus qu'aux anciens écrans : sans préchargement, elles ne se téléchargent que là où une page les utilise
 const geistSans = Geist({
@@ -51,6 +52,7 @@ export default function RootLayout({
         <PrimeReactProvider>
           {/* Seul rendu des notifications du site : un second Toaster les afficherait deux fois */}
           <NotificationsSysteme />
+          <BandeauAttenteApi />
           {children}
         </PrimeReactProvider>
       </body>
