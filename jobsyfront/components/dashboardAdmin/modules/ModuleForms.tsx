@@ -1,6 +1,7 @@
 'use client'
 import React, { useState, useEffect } from 'react';
-import { useForm, Controller, useFieldArray } from "react-hook-form"
+import { messageApi } from "@/lib/erreurs";
+import { useForm, Controller, useFieldArray, type UseFormRegister, type UseFormSetValue } from "react-hook-form"
 import api from '@/lib/api';
 import { toast } from 'react-hot-toast';
 import { Editor } from 'primereact/editor';
@@ -67,7 +68,7 @@ interface Lesson {
     'module_id': number;
     'title': string;
     'type': 'video' | 'text' | 'pdf' | 'quiz_check';
-    'content': string;
+    'content': string | File;
     'duration_minutes': number;
     'order': number;
 }
@@ -199,8 +200,8 @@ export default function ModuleForm({ courseId, initialData }: ModuleFormProps) {
                 toast.success("Module ajouté avec succès.");
             }
             router.push(`/dashboard/admin/courses/${courseId}/modules`)
-        } catch (error: any) {
-            const messages = error.response?.data?.message;
+        } catch (error) {
+            const messages = messageApi(error) ?? "Le module n'a pas pu être enregistré. Réessayez.";
             toast.error(messages);
 
         } finally {
@@ -208,18 +209,20 @@ export default function ModuleForm({ courseId, initialData }: ModuleFormProps) {
         }
     };
 
-    const handleLessonContentChange = (container: any) => {
+    const handleLessonContentChange = (container: Element | null) => {
+        if (!container) return;
         // On récupère les valeurs via querySelector car on n'est plus dans un "submit"
-        const title = container.querySelector('[name="title"]').value;
-        const type = container.querySelector('[name="type"]').value;
-        const duration_minutes = parseInt(container.querySelector('[name="lesson_duration"]').value);
-        const order = parseInt(container.querySelector('[name="lesson_order"]').value);
+        const champ = (nom: string) => container.querySelector(`[name="${nom}"]`) as HTMLInputElement;
+        const title = champ("title").value;
+        const type = champ("type").value;
+        const duration_minutes = parseInt(champ("lesson_duration").value);
+        const order = parseInt(champ("lesson_order").value);
         
-        let content = "";
+        let content: string | File = "";
         if (type === 'text') {
-            content = container.querySelector('[name="lesson_content"]').value;
+            content = champ("lesson_content").value;
         } else {
-            content = container.querySelector('[name="lesson_media"]').files[0];
+            content = champ("lesson_media").files![0];
         }
 
         console.log("Contenu récupéré :", content );
@@ -235,7 +238,7 @@ export default function ModuleForm({ courseId, initialData }: ModuleFormProps) {
 
         setLessonContent((prev) => [
             ...prev,
-            { ...formValues, type: type as any, module_id: initialData?.id || 0 }
+            { ...formValues, type: validation.data.type, module_id: initialData?.id || 0 }
         ]);
 
         toast.success("Leçon ajoutée à la liste !");
@@ -260,7 +263,7 @@ export default function ModuleForm({ courseId, initialData }: ModuleFormProps) {
         }
 
         // Fonction utilitaire pour normaliser les textes (comme dans ton affichage)
-        const cleanText = (text: any) => String(text || "").trim().toLowerCase().replace(/[.?!\s]+$/, "");
+        const cleanText = (text: unknown) => String(text || "").trim().toLowerCase().replace(/[.?!\s]+$/, "");
 
         // 1. SYNCHRONISATION : On nettoie chaque question pour enlever les anciennes réponses obsolètes
         const synchronizedQuestions = rawQuestions.map((question) => {
@@ -692,7 +695,8 @@ export default function ModuleForm({ courseId, initialData }: ModuleFormProps) {
     ) 
 }
 
-function OptionsFieldsList({ questionIndex, control, register, setValue }: { questionIndex: number, control: any, register: any, setValue: any }) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- control : les options sont un tableau de textes (append("")), que useFieldArray ne sait pas typer
+function OptionsFieldsList({ questionIndex, control, register, setValue }: { questionIndex: number, control: any, register: UseFormRegister<Module>, setValue: UseFormSetValue<Module> }) {
   const { fields, append, remove } = useFieldArray({
     control,
     name: `quiz_questions.${questionIndex}.options` as string
@@ -709,7 +713,7 @@ function OptionsFieldsList({ questionIndex, control, register, setValue }: { que
   }) || [];
 
   // Fonction utilitaire pour nettoyer à fond les textes pour la comparaison
-  const cleanText = (text: any): string => {
+  const cleanText = (text: unknown): string => {
     if (!text) return "";
     return String(text)
       .trim()
@@ -743,7 +747,7 @@ function OptionsFieldsList({ questionIndex, control, register, setValue }: { que
     }
 
     setValue(
-      `quiz_questions.${questionIndex}.correct_answers` as any, 
+      `quiz_questions.${questionIndex}.correct_answers`,
       updatedAnswers,
       { shouldValidate: true, shouldDirty: true }
     );

@@ -33,7 +33,7 @@ interface DataTableProps<TData, TValue> {
   onSuccess?: () => void 
 }
  
-export function DataTable<TData, TValue>({
+export function DataTable<TData extends { id: number | string }, TValue>({
   columns,
   data,
   bulkDeleteUrl,
@@ -58,7 +58,7 @@ export function DataTable<TData, TValue>({
 
     const handleDeleteSelected = async () => {
         if (!bulkDeleteUrl) return
-        const selectedIds = table.getSelectedRowModel().rows.map((row: any) => row.original.id)
+        const selectedIds = table.getSelectedRowModel().rows.map((row) => row.original.id)
 
         // Chargée au clic : la bibliothèque ne pèse pas sur l'écran
         const { default: Swal } = await import("sweetalert2");
@@ -79,7 +79,7 @@ export function DataTable<TData, TValue>({
                 toast.success("Suppression effectuée avec succès")
                 setRowSelection({})
                 if (onSuccess) onSuccess()
-            } catch (error) {
+            } catch {
                 toast.error("Erreur suppression")
             }
         }  

@@ -1,5 +1,6 @@
 'use client'
 import SafeHtml from '@/components/SafeHtml';
+import { messageApi } from "@/lib/erreurs";
 import api from "@/lib/api";
 import useSWR from "swr";
 import { use } from "react";
@@ -106,8 +107,8 @@ export default function ModulesPage({ params }: { params: Promise<{ id: string }
                 await api.delete(`/modules/${module_id}`)
                 toast.success("Suppression effectuée avec succès.");   
                 router.refresh()  
-            } catch (error: any) {
-                const messages = error.response?.data?.message;
+            } catch (error) {
+                const messages = messageApi(error) ?? "La suppression a échoué. Réessayez.";
                 toast.error(messages);
             }
         }

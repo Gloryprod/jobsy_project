@@ -248,6 +248,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { messageApi } from "@/lib/erreurs";
 import { useForm, useFieldArray } from "react-hook-form";
 import { Plus, Trash2, Check, AlertCircle, Save, ArrowLeft } from "lucide-react";
 import api from "@/lib/api";
@@ -373,8 +374,8 @@ export default function FinalExamQuestionForm({ courseId, initialData, onSuccess
       }
 
       if (onSuccess) onSuccess();
-    } catch (error: any) {
-      const msg = error.response?.data?.message || "Une erreur est survenue.";
+    } catch (error) {
+      const msg = messageApi(error) || "Une erreur est survenue.";
       toast.error(msg);
     } finally {
       setLoading(false);

@@ -8,7 +8,6 @@ import {
   Search, 
   ExternalLink, 
   FileCheck2, 
-  User, 
   Calendar 
 } from "lucide-react";
 

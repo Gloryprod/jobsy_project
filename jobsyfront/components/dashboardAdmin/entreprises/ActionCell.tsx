@@ -2,30 +2,22 @@
 
 import { useState } from "react"
 import { Entreprise } from "@/app/dashboard/admin/entreprises/list/columns" 
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog"
-import { Badge } from "@/components/ui/badge"
-import { format } from "date-fns"
-import { fr } from "date-fns/locale"
-import { MoreHorizontal, Eye, Edit, Trash } from "lucide-react" 
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { MoreHorizontal, Eye } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useRouter } from "next/navigation"
-import { toast } from 'react-hot-toast';
-import api from '@/lib/api';
-import { useQueryClient, useMutation } from '@tanstack/react-query';
 
 
 export const ActionCell = ({ entreprise }: { entreprise: Entreprise }) => {
   const [showDetails, setShowDetails] = useState(false)
   const router = useRouter()
-  const queryClient = useQueryClient()
 
   return (
     <>

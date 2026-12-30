@@ -12,10 +12,14 @@ export function champsRefuses(erreur: unknown): string[] {
   return Object.keys((erreur as ErreurApi)?.response?.data?.errors ?? {});
 }
 
+/** Message de l'API tel quel, s'il y en a un. */
+export function messageApi(erreur: unknown): string | undefined {
+  const message = (erreur as ErreurApi)?.response?.data?.message;
+  return typeof message === "string" && message.trim() ? message : undefined;
+}
+
 /** Message de l'API s'il y en a un (rang, date limite, déjà postulé…), sinon un message utile. */
 export function messageErreur(erreur: unknown, parDefaut: string): string {
-  const reponse = (erreur as ErreurApi)?.response;
-  if (!reponse) return "La connexion a été coupée. Vérifie ton réseau, puis réessaie.";
-  const message = reponse.data?.message;
-  return typeof message === "string" && message.trim() ? message : parDefaut;
+  if (!(erreur as ErreurApi)?.response) return "La connexion a été coupée. Vérifie ton réseau, puis réessaie.";
+  return messageApi(erreur) ?? parDefaut;
 }

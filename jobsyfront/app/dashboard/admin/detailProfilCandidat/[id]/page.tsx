@@ -376,7 +376,6 @@ import useSWR from "swr";
 import { toast } from 'react-hot-toast';
 import { ThreeDots } from 'react-loader-spinner';
 import PageInfo from "@/components/PageInfo";
-import Avatar from "@/components/Avatar";
 import { 
   Briefcase, 
   GraduationCap, 
@@ -384,7 +383,6 @@ import {
   Calendar, 
   MapPin, 
   BrainCircuit, 
-  CheckCircle2, 
   Eye, 
   Download, 
   Mail, 

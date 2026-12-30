@@ -11,7 +11,7 @@ import { use } from "react";
 const fetcher = (url: string) => api.get(url).then((res) => res.data);
 
 export default function AdminSubmissionsPage({ params }: { params: Promise<{ id: string; finalProjectId: string }> }) {
-  const {id, finalProjectId } = use(params);
+  const { finalProjectId } = use(params);
   const [selectedSubmission, setSelectedSubmission] = useState<CandidateSubmission | null>(null);
 
   // Utilisation de SWR pour récupérer les soumissions

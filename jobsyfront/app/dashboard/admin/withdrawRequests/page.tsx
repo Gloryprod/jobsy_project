@@ -32,7 +32,6 @@ export default function AdminWithdrawals() {
     const { data : withdrawals, isLoading, error } = useSWR<Withdrawals[]>(`/candidats/withdrawals`, fetcher);
 
     const pageLink = "/dashboard/admin/withdrawRequests";
-    const [action, setAction] = useState<'approve' | 'reject' | null>(null);
 
     // États pour la recherche et la pagination
     const [searchTerm, setSearchTerm] = useState('');
@@ -57,7 +56,7 @@ export default function AdminWithdrawals() {
             const response = await api.post(`/candidats/updateWithdrawalStatus/${id}`, { action: action });
             toast.success(response.data.message);
             mutate(`/candidats/withdrawals`); 
-        } catch (err) {
+        } catch {
             toast.error("Erreur lors de l'opération. Veuillez réessayer.");
         }
     }

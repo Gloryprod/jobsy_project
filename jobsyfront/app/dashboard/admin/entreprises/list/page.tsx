@@ -1,7 +1,6 @@
 'use client';
 
 import PageInfo from "@/components/PageInfo";
-import Link from "next/link";
 import { columns, Entreprise } from "./columns";
 import { DataTable } from "./data-table";
 import api from '@/lib/api';

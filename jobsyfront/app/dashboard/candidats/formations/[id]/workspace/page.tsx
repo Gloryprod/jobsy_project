@@ -17,7 +17,7 @@ interface ApiResponse {
 const fetcher = (url: string) => api.get(url).then((res) => res.data);
 export default function WorkspacePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
-  const { data, error, isLoading, mutate } = useSWR<ApiResponse>(`/getCourse/${id}`, fetcher)
+  const { data, error, isLoading } = useSWR<ApiResponse>(`/getCourse/${id}`, fetcher)
 
   if (error) {
     return (

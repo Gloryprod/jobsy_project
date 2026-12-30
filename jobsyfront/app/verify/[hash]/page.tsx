@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { messageApi } from "@/lib/erreurs";
 import { useParams } from "next/navigation";
 import { ShieldCheck, ShieldAlert, Calendar, User, BookOpen, Loader2, Download } from "lucide-react";
 import api from "@/lib/api";
@@ -33,8 +34,8 @@ export default function VerifyCertificatePage() {
         if (response.data.status == "valid") {
           setCertData(response.data.data);
         }
-      } catch (err: any) {
-        setError(err.response?.data?.message || "Une erreur est survenue lors de la vérification.");
+      } catch (err) {
+        setError(messageApi(err) || "Une erreur est survenue lors de la vérification.");
       } finally {
         setLoading(false);
       }

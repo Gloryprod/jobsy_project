@@ -1,9 +1,10 @@
 "use client";
 
 import SafeHtml from '@/components/SafeHtml';
+import { messageApi } from "@/lib/erreurs";
 import React, { useState, use } from "react";
 import useSWR from "swr";
-import { FileText, Settings, Award, Edit3, Trash2, Plus, AlertCircle, ArrowLeft, Clock, Check } from "lucide-react";
+import { FileText, Settings, Award, Edit3, Trash2, AlertCircle, ArrowLeft, Clock, Check } from "lucide-react";
 import api from "@/lib/api";
 import { toast } from "react-hot-toast";
 import { ThreeDots } from "react-loader-spinner";
@@ -85,8 +86,8 @@ export default function ManageExamProject({ params, onBack }: { params: Promise<
         
         // Rafraîchir SWR localement
         mutate({ status: "success", project: null }, false);
-      } catch (err: any) {
-        const msg = err.response?.data?.message || "Impossible de supprimer le projet.";
+      } catch (err) {
+        const msg = messageApi(err) || "Impossible de supprimer le projet.";
         toast.error(msg);
       } finally {
         setDeleting(false);

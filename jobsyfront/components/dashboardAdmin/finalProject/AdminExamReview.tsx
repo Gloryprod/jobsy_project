@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { messageApi } from "@/lib/erreurs";
 import { CheckCircle2, XCircle, FileText, ExternalLink, Award, MessageSquare } from "lucide-react";
 import api from "@/lib/api";
 import { safeHttpUrl } from "@/lib/utils";
@@ -59,8 +60,8 @@ export default function AdminExamReview({ project, session, onSuccess }: AdminEx
 
       toast.success("Évaluation enregistrée !");
       if (onSuccess) onSuccess();
-    } catch (error: any) {
-      toast.error(error.response?.data?.message || "Erreur lors de l'évaluation.");
+    } catch (error) {
+      toast.error(messageApi(error) || "Erreur lors de l'évaluation.");
     } finally {
       setSubmitting(false);
     }
